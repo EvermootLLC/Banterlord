@@ -1,3 +1,4 @@
+import {counter} from './counter.mjs'
 import {AMPBridge} from './runtime.mjs'
 import {observe,s} from './host.mjs'
 import {kinds} from './missions.mjs'
@@ -23,6 +24,8 @@ export function decide(body,tasks=[]){
   if(own[i][0]&&(routing||morale<35||condition==='disordered'&&engaged))pressure[kinds[i]]=routing?'routing':morale<35?'shaken':'disordered'
  }
  const broken=Object.keys(pressure).length
+ const forecast=side&&ford?counter(body):null
+ const counters=[]
  const orders=[],trace=[],waiting=tasks.some(t=>t.condition)
  const active=tasks.filter(t=>!t.condition||({riders:close||sweeping,blocked,pressure:broken})[t.condition])
  const reports=[]
@@ -99,6 +102,12 @@ export function decide(body,tasks=[]){
    offer('fight',gap<19||seconds>18?9:4,'charge',shield,close?'cavalry':horse?'archers':'infantry')
    offer('patrol',horse?8:6,horse?(side?'flank left':'flank right'):'advance',shield,null,10)
   }
+  // Readiness and immediate self-defence come before a predicted maneuver.
+  const response=forecast?.moves[kind]
+  if(response&&!danger&&!(archer&&gap<8)&&!(broken&&kind===relief)){
+   offer('pressure',10,...response)
+   for(const k in weights)if(k!=='pressure')weights[k]=Math.min(7,weights[k])
+  }
   // An understood player directive outranks ordinary personality preferences.
   if(weights.dispatch)for(const k in weights)if(k!=='dispatch')weights[k]=Math.min(4,weights[k])
   const facts={margin:0,utility:0,division:i,alive:u[0],range:Math.round(gap),losses:hits,
@@ -113,6 +122,10 @@ export function decide(body,tasks=[]){
   if(!proposal)throw Error('No approved maneuver')
   trace.push([kind,key,decision.engine.request.context.scope.revision,decision.engine.alternatives.length])
   const {action,formation,target,distance}=proposal
+  if(key==='pressure'){
+   const move=({charge:'charge their '+target,intercept:'hit the convoy',ford:'block the crossing',shallows:'cut them off in the shallows',hold:'brace for the wall',fire:'focus on their '+target})[action]
+   counters.push(kind+' '+move)
+  }
   if(key==='dispatch')reports.push(intentNames[task.intent])
   if(key==='reinforce')reactions.push('Send '+kind+' to cover broken ranks')
   if(action==='keep')continue
@@ -129,9 +142,10 @@ export function decide(body,tasks=[]){
   if(formation&&u[4]!==formation)o.formation=formation
   if(o.action||o.formation)orders.push(o)
  }
- const reply=[...new Set([...reports,...reactions])].join(' · ')||
+ const prediction=counters.length?{key:forecast.key,signal:forecast.signal,orders:counters.join(', ')}:null
+ const reply=prediction?'Counter · '+prediction.orders:[...new Set([...reports,...reactions])].join(' · ')||
   (waiting&&!active.length?'Watching for your signal':broken?'Regroup under pressure':
   side?(ford?exposed?'Exploit the unguarded wagons':blocked?'Keep the road blocked':'Cut off the convoy':'Press the weakest flank'):
   close?'Counter their riders':sweeping?'Watch their cavalry sweep':ford?(blocked?'Clear the road':'Bring the wagons home'):'Cover the bowmen')
- return {side,reply,orders,pressure,trace}
+ return {side,reply,orders,pressure,trace,prediction}
 }

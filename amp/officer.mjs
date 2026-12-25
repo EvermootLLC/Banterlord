@@ -1,4 +1,4 @@
-import {decide} from './strategy.mjs'
+import {decide} from './strategy.mjs?watch=1'
 import {interpretMission} from './missions.mjs'
 let model=null,seq=0
 const cache=new Map(),pending=new Map()
