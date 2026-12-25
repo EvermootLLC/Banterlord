@@ -11,6 +11,14 @@ Lead the Vanguard across Alder Ford. Get two of three wagons to the south gate b
 - Press Tab to ride. Use WASD to steer and Q to switch weapons. Hold the left mouse button and release to strike. Hold the right button to guard.
 - After the battle, select **Watch replay** to review the crossing. The latest completed battle stays in your browser.
 
+## Captain memory
+
+Complete an Alder Ford battle, then start another in the same browser. Select either captain’s report to inspect what they remember. Ask Elian “What happened last battle?” or “How can we improve?” His advice weighs repeated orders, losses, wagon safety and wins. Veska prepares for patterns in her own sightings. Current contact and urgent threats take priority over her predictions.
+
+The game keeps summaries of up to 12 completed battles in this browser. Restarting partway through a fight and watching a replay add no lessons. Elian’s report has a **Forget past battles** control for both captains. The separate replay is unaffected. No account, chat transcript or remote training is required.
+
+The browser implementation follows the Evermoot Ecosystem’s AMP decision flow and Aion Observer Memory design. Each captain’s ARK world restores only that captain’s witnessed outcomes. A recency-weighted summary informs MYNDSET motivations and POE maneuver scores. The game retains control of unit orders and saves.
+
 ## AMP captains
 
 Select **Ask Elian** after training or type a question in the order bar. Ask “What’s happening?”, “What changed?”, “How are our archers?” or “What do you recommend?” Reports use the current battle and confirmed sightings. Questions leave orders alone. Try “Why?”, “Another option?”, “Do it”, then “Send them to wagon 2”. A recommendation lasts 30 battle seconds. Executing it gives you direct control of that division. Use **Give back to Elian** to resume automatic command. **History** shows up to 40 exchanges in this battle.

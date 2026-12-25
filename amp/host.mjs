@@ -13,7 +13,8 @@ function world(side){
 }
 const worlds=[world(0),world(1)]
 export let s=worlds[0]
-export function observe(side,seconds){
+export function observe(side,seconds,signature='[]'){
+ if(worlds[side].journal!==signature){worlds[side]=world(side);worlds[side].journal=signature}
  s=worlds[side]
  s.t=Math.max(s.t,Math.round(seconds*5))
  return s.folk[0]
@@ -21,7 +22,7 @@ export function observe(side,seconds){
 export function disposition(a,values){
  const bold=a.id===2
  const out={'values.core_values':bold?['Initiative','Victory']:['Protection','Duty'],
-  'values.primary_motivations':[bold?'Cut off the caravan':'Bring the wagons home']}
+  'values.primary_motivations':[bold?'Cut off the caravan':'Bring the wagons home',...(a.learnedGoal?[a.learnedGoal]:[])]}
  for(const key in values){
   if(key.endsWith('.assertiveness'))out[key]=bold?92:47
   if(key.endsWith('.altruism'))out[key]=bold?39:95

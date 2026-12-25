@@ -1,6 +1,6 @@
 import {counter} from './counter.mjs'
 import {AMPBridge} from './runtime.mjs'
-import {observe,s} from './host.mjs'
+import {recall,prepare} from './experience.mjs'
 import {kinds} from './missions.mjs'
 
 let serial=0
@@ -8,7 +8,7 @@ const intentNames={escort:'Protect the caravan',delay:'Buy time for the column',
 const dist=(a,b)=>Math.hypot(a[1]-b[1],a[2]-b[2])
 export function decide(body,tasks=[]){
  const {side,seconds,groups,previous,scope,ford}=body
- const actor=observe(side,seconds)
+ const {actor,lesson,count=0}=recall(side,seconds,body.episodes)
  const own=groups.slice(side*3,side*3+3),foes=groups.slice(3-side*3,6-side*3)
  const before=previous?.slice(3-side*3,6-side*3)
  const carts=ford?.wagons.filter(w=>!['safe','captured'].includes(w[1]))||[]
@@ -25,7 +25,11 @@ export function decide(body,tasks=[]){
  }
  const broken=Object.keys(pressure).length
  const forecast=side&&ford?counter(body):null
+ const observation=forecast?.key==='flank'?forecast.wing:forecast?.key
+ const learned=ford&&!broken&&!blocked&&!forecast&&(side||body.autonomous)&&
+  (side||!exposed&&!close)?prepare(side,lesson,seconds):null
  const counters=[]
+ let applied=false,arkCount=0
  const orders=[],trace=[],waiting=tasks.some(t=>t.condition)
  const active=tasks.filter(t=>!t.condition||({riders:close||sweeping,blocked,pressure:broken})[t.condition])
  const reports=[]
@@ -108,6 +112,11 @@ export function decide(body,tasks=[]){
    offer('pressure',10,...response)
    for(const k in weights)if(k!=='pressure')weights[k]=Math.min(7,weights[k])
   }
+  const memoryMove=learned?.moves[kind]
+  if(memoryMove&&!danger&&!task&&gap>14){
+   offer('recall',10,...memoryMove)
+   for(const k in weights)if(k!=='recall')weights[k]=Math.min(7,weights[k])
+  }
   // An understood player directive outranks ordinary personality preferences.
   if(weights.dispatch)for(const k in weights)if(k!=='dispatch')weights[k]=Math.min(4,weights[k])
   const facts={margin:0,utility:0,division:i,alive:u[0],range:Math.round(gap),losses:hits,
@@ -116,8 +125,11 @@ export function decide(body,tasks=[]){
    enemyFoot:foes[0][0],enemyBows:bows[0],enemyHorse:riders[0],mission:!!task}
   // The host estimates effects. ARK supplies observed facts and MYNDSET
   // projects this captain's identity before POE ranks the legal actions.
+  if(lesson)Object.assign(facts,{priorBattles:count,priorUses:lesson.count,priorWins:lesson.wins})
   const decision=AMPBridge.plan(actor,{sense:facts,deltas:weights},weights,weights,++serial)
   const key=decision.engine.recommended_action_id
+  arkCount=decision.engine.request.context.facts.memory_count||0
+  if(key==='recall')applied=true
   const proposal=options[key]
   if(!proposal)throw Error('No approved maneuver')
   trace.push([kind,key,decision.engine.request.context.scope.revision,decision.engine.alternatives.length])
@@ -143,9 +155,9 @@ export function decide(body,tasks=[]){
   if(o.action||o.formation)orders.push(o)
  }
  const prediction=counters.length?{key:forecast.key,signal:forecast.signal,orders:counters.join(', ')}:null
- const reply=prediction?'Counter · '+prediction.orders:[...new Set([...reports,...reactions])].join(' · ')||
+ const reply=applied?learned.signal:prediction?'Counter · '+prediction.orders:[...new Set([...reports,...reactions])].join(' · ')||
   (waiting&&!active.length?'Watching for your signal':broken?'Regroup under pressure':
   side?(ford?exposed?'Exploit the unguarded wagons':blocked?'Keep the road blocked':'Cut off the convoy':'Press the weakest flank'):
   close?'Counter their riders':sweeping?'Watch their cavalry sweep':ford?(blocked?'Clear the road':'Bring the wagons home'):'Cover the bowmen')
- return {side,reply,orders,pressure,trace,prediction}
+ return {side,reply,orders,pressure,trace,prediction,observation,arkCount,remembered:count,learned:applied?lesson.tag:null}
 }

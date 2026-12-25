@@ -34,9 +34,9 @@ export function counter({groups,track=[],seconds,ford}){
   const rush=future<28&&future<gap-3
   if((rush||wide&&riders[2]<10)&&gap<70&&(live(2)||gap<=38)){
    const wing=riders[1]>0?'east':'west'
-   return plan(rush?'rush':'flank',rush?'Their riders are closing on our bows.':'Their riders are swinging '+wing+'.',{
+   return {...plan(rush?'rush':'flank',rush?'Their riders are closing on our bows.':'Their riders are swinging '+wing+'.',{
     cavalry:charge('cavalry'),archers:gap<=38?shot('cavalry'):undefined
-   })
+   }),wing}
   }
  }
  // A commitment to the crossing leaves little room for the lead cart to turn.
