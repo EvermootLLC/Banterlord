@@ -55,3 +55,17 @@ export function decide({character:{w,index,text}}){
  if(!Object.hasOwn(weights,intent))throw Error('Unknown response')
  return {intent,index}
 }
+import {interpret,judgment,tactics} from './fieldmates.mjs'
+export async function combatPlan({person,index,text,hp,danger,time},rank){
+ const order=await interpret(text,rank)
+ if(!Object.hasOwn(tactics,order))return {order}
+ const actor=observe(0,time,'battle-companion-'+index)
+ Object.assign(actor,{id:index+1,name:person.name,role:person.role,trait:person.trait,learnedGoal:person.goal})
+ identity(actor,person,index)
+ const m=actor.companion
+ const choice=judgment(order,m,person.trust,hp,danger)
+ const weights={follow:3,objective:4,[order]:6,[choice]:10}
+ const sense={margin:0,utility:0,health:hp,danger,trust:person.trust,...m}
+ const action=AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id
+ return {order,action}
+}

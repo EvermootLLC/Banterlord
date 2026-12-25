@@ -29,6 +29,11 @@ function rank([text,...labels]){
 }
 self.onmessage=async({data:{id,body}})=>{
  try{
+  if(body.fieldmate){
+   const {combatPlan}=await import('./people.mjs?phase=9')
+   self.postMessage({id,value:await combatPlan(body.fieldmate,rank)})
+   return
+  }
   if(body.drill){
    const {coach}=await import('./aldren.mjs?v=2')
    self.postMessage({id,value:coach(body.drill)})
