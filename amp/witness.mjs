@@ -6,7 +6,7 @@ export function witness(a,m,other,{kind,topic='',automatic,settled,dispute,prote
  const t=topic.toLowerCase()
  const place=places.find(p=>t.includes(p.toLowerCase()))
  const e=place?a.battles?.find(x=>x.place===place):a.battles?.[0]
- const recall=/remember|recall|last time|battle|fight|fought|event|ambush|massacre|duel|dragon|siege|wound|war|orders?|kill|happen|past|honou?r|glory|praise|who|decision|loyal|trust|friend|riv(al|alry)|relationship|did |were |was |earlier|betray|lost|won |death|died|saved|rescue|protect|witness|burned|burnt|fled|fallen|dispute|argument|quarrel|mediat|campfire|ruling|before|yesterday|became|attacked|betrayed/.test(t)
+ const recall=/remember|recall|last time|battle|fight|fought|event|ambush|massacre|duel|dragon|siege|wound|war|orders?|kill|credit|happen|past|honou?r|glory|praise|who|decision|loyal|trust|friend|riv(al|alry)|relationship|did |were |was |earlier|betray|lost|won |death|died|saved|rescue|protect|witness|burned|burnt|fled|fallen|dispute|argument|quarrel|mediat|campfire|ruling|before|yesterday|became|attacked|betrayed/.test(t)
  if(!automatic&&!settled&&!dispute&&!recall&&!place&&!decision)return null
  const named=other?.name
  const tie=other&&a.bonds?.[other.index]
@@ -65,21 +65,5 @@ export function witness(a,m,other,{kind,topic='',automatic,settled,dispute,prote
   source=settled?'Camp ruling':'Current dispute'
   facts=[decision]
  }
- const partner=named||'Commander'
- let response
- if(automatic&&kind==='honors'&&intent!=='defend'&&e?.honor){
-  response=position?[[partner+','],['let the commander judge us.','I would share the credit.','what would you have me do?']]:
-    [[partner+','],m.assertiveness>=65?['speak up.','look me in the eye.']:['hear me out.','tell me honestly.'],['Should one name stand for all of us?','How should we divide the glory?']]
- }
- else if(automatic&&kind==='friends')response=position?[['Gladly,','With pleasure,'],[partner+'.'],['Save me a seat.','Pass the bread.']]:[[partner+','],['will you sit by me?','shall we share the stew?']]
- else if(intent==='defend')response=[['I stand with','I speak for','Hear me out. I stand with'],[protect||partner],['on this.','in this matter.','and I will say so.']]
- else if(intent==='challenge')response=[['I want','I ask for','Give me'],['a fair hearing','an honest answer','a little respect'],['before we march.','from this company.','here and now.']]
- else if(intent==='reconcile'&&position===2)response=[['Now,','Well then,'],['can we eat?','who is on watch?','who will tend the fire?']]
- else if(intent==='reconcile'&&position===1)response=[['Will you take','Will you accept'],['my hand','my word'],['as a pledge'+(named?', '+partner:'')+'?']]
- else if(intent==='reconcile')response=[['Let us','We should','I say we'],['make peace','clear the air','talk this over'],['beside the fire.','before we march.','over a bowl of stew.']]
- else if(automatic&&position&&named)response=[[partner+','],m.warmth>=55?['you have my ear.','sit with me.']:['tell me plainly.','I am listening.'],['What should we do next?','What would you change?']]
- else if(m.fantasy>=65)response=[['Would you trust','Could we trust'],['a goose','a turnip','a bard'],['to keep watch?','with the cookpot?','to tell it straight?']]
- else response=[['What do you think,','What would you do,','How do you see it,'],[partner+'?']]
- if(source==='No matching battle record')response=[['What','Which part'],['do you remember?','can you tell me?']]
- return {source,parts:[facts,...response]}
+ return {source,parts:[facts]}
 }

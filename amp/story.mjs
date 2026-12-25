@@ -40,7 +40,7 @@ self.onmessage=async({data})=>{
    chat[chat.length-1].content=data.text
   }
   if(data.camp&&data.ground){
-   const {groundedReply}=await import('./constrained.mjs')
+   const {groundedReply}=await import('./constrained.mjs?v=2')
    const reply=await groundedReply(generate,chat,data)
    self.postMessage({reply});return
   }

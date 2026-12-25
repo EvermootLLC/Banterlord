@@ -84,9 +84,11 @@ export async function settlement({text,person,index,names,day,heard},rank){
 
 // Each character evaluates the same public conversation using only their
 // own profile and private recollections. No generated text becomes a command.
-import {witness} from './witness.mjs'
-export function campVoices({speakers,day,dispute,advocate,defends,settled,kind,topic,automatic,places}){
- return speakers.map(({person:a,index,voiceStyle,other,decision},position)=>{
+import {witness} from './witness.mjs?v=2'
+import {exchange} from './exchange.mjs'
+export function campVoices({speakers,day,dispute,advocate,defends,settled,kind,topic,automatic,places,previous,offset=0}){
+ return speakers.map(({person:a,index,voiceStyle,other,decision},n)=>{
+  const position=n+offset
   const actor=observe(0,day,'campfire-'+index)
   Object.assign(actor,{id:index+1,name:a.name,role:a.role,trait:a.trait,learnedGoal:a.goal})
   identity(actor,a,index)
@@ -112,6 +114,7 @@ export function campVoices({speakers,day,dispute,advocate,defends,settled,kind,t
    intent==='challenge'?(position?other.name+', I disagree. ':kind==='honors'&&m.assertiveness>60?'Commander, I fought just as hard. ':'What troubles me is '):
    intent==='reconcile'?(position===0?'Commander, I ':position===1?'Then let us ':'My friends, '):''
   const ground=witness(a,m,other,{kind,topic,automatic,settled,dispute,protect,places,decision,position},intent)
-  return {index,intent,ground,context,prefix,temperature:.42+m.fantasy*.002}
+  const view=exchange(a,m,other,ground,{kind,topic,automatic,settled,protect,previous,day,decision,intent})
+  return {index,intent,ground,view,context,prefix,temperature:.42+m.fantasy*.002}
  })
 }
