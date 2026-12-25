@@ -42,7 +42,18 @@ Durations count time on site. Travel takes additional days. Return without a des
 
 Before orders, Elian screens threatened Crown settlements and seeks supplies. Veska chooses between pressing a crossing, reinforcing threatened holdings, exploiting vulnerable sites and regrouping. She responds to observed positions and strengths without reading your orders.
 
-The hosted build runs AMP in a browser worker. The interpreter maps English to scout, guard, raid, capture, recruit, resupply and return actions. A local semantic model can help classify unclear requests. The simulation checks the resulting plan. Troop splitting and arbitrary conditional programs remain outside this phase. Local rules keep the simulation running if the worker fails.
+The hosted build runs AMP in a browser worker. The interpreter maps English to scout, guard, raid, capture, recruit, resupply and return actions. A local semantic model can help classify unclear requests. The simulation checks the resulting plan. Phase 3 adds mounted detachments and timed operations. Local rules keep the simulation running if the worker fails.
+
+## Phase 3 · Conditional operations
+
+“Take 40 riders and intercept reinforcements from Rookfen when I attack Highwatch.”
+
+Dispatch the mission, march to Highwatch and check Elian’s position before committing. The Intercept shortcut drafts a route for the selected enemy settlement using available Pact garrisons. New worlds start with Rookfen under Pact control. Older worlds retain their borders.
+
+* One signal starts the plan. Try “On day 8, guard Greybank for two days” or “When I reach Greybank, scout Westmere”. Interception requires an attack signal. Further steps can follow the first objective.
+* Elian initially has up to 48 riders within the Guard. Detached riders travel ahead while the other troops count as reserves. Reassignment or completion recombines surviving strength. A stand-by order keeps the detachment still. An interception sends it to the named origin to watch the road.
+* Arriving at the target opens contact. Choosing Attack commits the player, resolves relief once and saves the result. The battle briefing reports the source, casualties and reinforcements added to the tactical roster. Early attacks can miss the interception. Relief is a pre-battle calculation, with no additional playable skirmish.
+* Veska remembers up to twelve observed interceptions. She may sweep the road for six days and choose another route or a heavier escort in response to interceptions within 90 days. She does not receive the player's mission text in her decision inputs.
 
 ## Roadmap
 

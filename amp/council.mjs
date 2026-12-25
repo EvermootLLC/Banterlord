@@ -1,6 +1,6 @@
 import {AMPBridge} from './runtime.mjs'
 import {observe} from './host.mjs'
-import {parseMission} from './dispatch.mjs?phase=2'
+import {parseMission} from './dispatch.mjs?phase=3'
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 let serial=0
@@ -15,6 +15,7 @@ function choose(w,side,party,weights,facts){
  return key
 }
 const labels={
+ intercept:'Ambush relief troops on the way to a battle',
  scout:'Scout the area and report what you find',
  raid:'Raid enemy supply lines, disrupt their stores',
  guard:'Defend and protect this settlement',
@@ -46,9 +47,9 @@ function orders(w){
  const pressure=w.parties.filter(p=>p.owner==='Iron Pact')
  const close=pressure.some(p=>distance(e,p)<7&&p.troops>=e.troops)
  const needy=e.supplies<3||e.morale<45||e.troops<45
- const goal=e.mission?.steps[e.mission.index].action
+ const goal=e.mission?.steps[e.mission.index]?.action
  if(goal||e.hold||!friendly.length){
-  const careful=['return','scout','recruit','resupply'].includes(goal)
+  const careful=['return','scout','recruit','resupply','intercept'].includes(goal)
   const avoid=e.mission?.avoid||careful&&(close||needy)
   const key=choose(w,0,e,avoid?{evade:10}:{maintain:10},{contact:close,mission:!!goal})
   return {avoid:key==='evade'}
@@ -82,6 +83,11 @@ function campaign(w){
  const threatened=nearest(own.filter(s=>rivals.some(t=>distance(t,s)<6)&&distance(p,s)>2))
  if(!ready)offer('regroup',10,retreat,'Rebuild the column from Pact stores.')
  if(ready&&threatened)offer('reinforce',10,threatened,'Block a Crown incursion on Pact soil.')
+ const cut=w.interdictions?.at(-1)
+ const road=w.sites[cut?.from]
+ if(ready&&road?.owner===p.owner&&w.day-cut.day<=6&&distance(p,road)>3){
+  offer('sweep',12,road,'Sweep the '+road.name+' road. Crown riders cut our last relief column there.')
+ }
  if(current&&current.owner!==p.owner)offer('advance',ready?8:3,current,'Finish the march before the defenders regroup.')
  if(vital&&distance(p,vital)<18)offer('pressure',ready?9:3,vital,'Control the crossing or fortress before the Crown can reinforce it.')
  if(rich&&rich.stock>=30)offer('raid',ready&&rich.garrison<p.troops*.7?9:4,rich,'Deny the Crown its reserves.')
@@ -90,6 +96,24 @@ function campaign(w){
  const key=choose(w,1,p,weights,{contact:rivals.length>0,holdings:own.length,threat:!!threatened})
  return {veska:options[key],elian:orders(w)}
 }
-export async function council({w,text},rank){
+// The order of battle is sealed before Elian springs a trap. Only previous
+// ambushes and Pact garrison records are visible to this decision.
+function reinforce(w,id){
+ const p=w.parties[0],target=w.sites[id]
+ const priority=s=>target.name==='Highwatch'&&s.name==='Rookfen'?0:distance(s,target)
+ const bases=w.sites.filter(s=>s!==target&&s.owner===p.owner&&s.garrison>15&&distance(s,target)<=24)
+   .sort((a,b)=>priority(a)-priority(b))
+ if(!bases.length||target.owner!==p.owner)return {from:null,tactic:'hold'}
+ const history=(w.interdictions||[]).filter(h=>w.day-h.day<=90)
+ const risk=s=>history.filter(h=>h.from===s.id).length
+ const losses=risk(bases[0])
+ const other=bases.find(s=>risk(s)<losses)
+ const weights={direct:losses?2:10,escort:losses?8:3}
+ if(other)weights.reroute=12
+ const tactic=choose(w,1,p,weights,{ambushes:losses,bases:bases.length})
+ return {from:(tactic==='reroute'?other:bases[0]).id,tactic}
+}
+export async function council({w,text,attack},rank){
+ if(Number.isInteger(attack)&&w.sites[attack])return {plan:reinforce(w,attack)}
  return text?.trim()?dispatch(w,text,rank):campaign(w)
 }
