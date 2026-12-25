@@ -1,23 +1,44 @@
 import {AMPBridge} from './runtime.mjs'
 import {observe,s} from './host.mjs'
 
+import {members,roles,signals,mind,evaluate} from './company.mjs'
 let sequence=0
+function identity(actor,person,index){
+ if(!roles[index])return
+ actor.companion=mind(person,index)
+ actor.profile.values=signals(actor.companion)
+ delete actor.identity
+}
+export function companyPlan(w){
+ const plans={}
+ for(const i of members(w)){
+  const a=w.people[i],actor=observe(0,w.day,'company-'+w.seed+'-'+i)
+  Object.assign(actor,{id:i+1,name:a.name,role:a.role,trait:a.trait,learnedGoal:a.goal})
+  identity(actor,a,i)
+  const {weights}=evaluate(a,i,w.player)
+  const sense={margin:0,utility:0,morale:w.player.morale,supplies:w.player.supplies,trust:a.trust,...actor.companion}
+  plans[i]=AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id
+ }
+ return plans
+}
 // One host view per conversation turn. Restore the speaker's own social facts
 // from the realm rather than relying on a prior turn's in-worker observations.
 export function decide({character:{w,index,text}}){
  const person=w.people[index]
  const actor=observe(index===1?1:0,w.day,'greybank-'+w.seed+'-'+index)
  Object.assign(actor,{id:index+1,name:person.name,role:person.role,trait:person.trait,learnedGoal:person.goal})
+ identity(actor,person,index)
  s.world.name='Greybank'
  s.title=person.role
- const friendly=person.trust+person.affection*.25+(w.social.reputation-50)*.2
+ const m=actor.companion
+ const friendly=(m?(m.warmth+m.altruism-100)*.24:0)+person.trust+person.affection*.25+(w.social.reputation-50)*.2
  const interest=person.respect+person.trust
  const question=String(text).toLowerCase()
  const rumor=/\b(rumou?r|gossip|heard|news|secret|whisper|intel)\w*/.test(question)
  const favor=/\b(favou?r|help|aid|introduce|assist|vouch)\b/.test(question)
  const relation=/\b(remember|trust|promise|debt|feel|betray|history|forgive)\w*/.test(question)
  const commerce=/\b(buy|sell|trade|cost|price|goods|bread|iron|weapons)\b/.test(question)
- const cautious=person.trait==='Guarded'||person.trait==='Proud'
+ const cautious=m?m.deliberation>65:person.trait==='Guarded'||person.trait==='Proud'
  const weights={greet:5,ambition:6}
  if(/\b(want|hope|plan|goal|dream|ambition)\w*/.test(question))weights.ambition=10
  if(person.chat.length)weights.remember=relation?10:4

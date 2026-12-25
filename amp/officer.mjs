@@ -35,13 +35,18 @@ self.onmessage=async({data:{id,body}})=>{
    return
   }
   if(body.character){
-   const {decide}=await import('./people.mjs?phase=7')
+   const {decide}=await import('./people.mjs?phase=8')
    self.postMessage({id,value:decide(body)})
    return
   }
   if(body.world){
    const {council}=await import('./council.mjs?phase=5')
-   self.postMessage({id,value:await council(body,rank)})
+   const value=await council(body,rank)
+   if(!body.text&&!body.negotiate&&body.attack==null&&body.w.people?.some(a=>a?.hired)){
+    const {companyPlan}=await import('./people.mjs?phase=8')
+    value.company=companyPlan(body.w)
+   }
+   self.postMessage({id,value})
    return
   }
   let tasks=[]

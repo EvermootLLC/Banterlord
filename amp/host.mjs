@@ -20,6 +20,7 @@ export function observe(side,seconds,signature='[]'){
  return s.folk[0]
 }
 export function disposition(a,values){
+ if(a.companion)return {...a.profile.values,'values.core_values':[a.companion.altruism>=50?'Care':'Prosperity',a.companion.dutifulness>=50?'Duty':'Independence'],'values.primary_motivations':[a.learnedGoal]}
  const bold=a.id===2
  const out={'values.core_values':bold?['Initiative','Victory']:['Protection','Duty'],
   'values.primary_motivations':[bold?'Cut off the caravan':'Bring the wagons home',...(a.learnedGoal?[a.learnedGoal]:[])]}
