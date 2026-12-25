@@ -1,6 +1,10 @@
 # Banterlord
 
-[Play Alder Ford in your browser](https://evermootllc.github.io/Banterlord/)
+[Play the Living World](https://evermootllc.github.io/Banterlord/) · [Game design document](GDD.md)
+
+Select a settlement and march or run the clock to meet Veska. The world saves in this browser.
+
+## [Optional Alder Ford campaign](https://evermootllc.github.io/Banterlord/#ford)
 
 Lead the Vanguard across Alder Ford. Get two of three wagons to the south gate before the Iron Pact captures two or six minutes elapse.
 
