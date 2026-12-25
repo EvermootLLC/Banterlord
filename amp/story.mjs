@@ -20,7 +20,8 @@ self.onmessage=async({data})=>{
   if(data.aldren)chat[0].content="You are General Aldren, a witty medieval drillmaster. Speak to your commander in first person. Answer directly in two short sentences with a ridiculous battlefield joke. You once knighted a turnip. Remember names and promises. "+data.context
   const tactics=data.aldren&&data.advice
   if(tactics)chat[0].content='You are General Aldren, a medieval instructor. Explain the field report to your commander. Give a concrete military maneuver and its reason in two short sentences. Be witty. '+data.context
-  const recent=tactics?data.chat.filter(t=>t.advice).slice(-1):data.chat.slice(data.aldren?-4:-2)
+  const title=tactics&&(tactics.startsWith('In my ledger')||['rescue','space','wall','escort','balance','bows','horse','shields'].includes(data.intent))
+  const recent=title?[]:tactics?data.chat.filter(t=>t.advice).slice(-1):data.chat.slice(data.aldren?-4:-2)
   if(data.aldren&&!tactics&&data.chat.length>4){
    const words=new Set(data.text.toLowerCase().match(/[a-z]{4,}/g))
    const score=t=>t.text.toLowerCase().split(/[^a-z]+/).filter(w=>words.has(w)).length
@@ -30,12 +31,22 @@ self.onmessage=async({data})=>{
   for(const turn of recent)chat.push({role:'user',content:turn.text},{role:'assistant',content:turn.reply})
   const task=data.aldren&&data.advice?' Answer using this field report: '+data.advice:''
   chat.push({role:'user',content:data.text+task})
-  const options=data.aldren?{max_new_tokens:60,do_sample:true,temperature:tactics?0.34:0.67,top_p:0.9,
+  if(title){
+   chat[0].content='Invent a comical medieval nickname in 3 to 5 words. Return only the nickname, without explanation.'
+   chat[1].content='Give a funny name to this '+(tactics.startsWith('In my ledger')?'character':'military maneuver')+': '+tactics
+  }
+  const options=title?{max_new_tokens:14,do_sample:true,temperature:0.8}:data.aldren?{max_new_tokens:60,do_sample:true,temperature:tactics?0.34:0.67,top_p:0.9,
    streamer:new Streamer(generate.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:chunk=>self.postMessage({chunk})})
   }:{max_new_tokens:58,do_sample:false}
   const out=await generate(chat,{...options,repetition_penalty:1.14,return_full_text:false})
   const answer=out[0].generated_text
   const reply=(typeof answer==='string'?answer:answer.at(-1).content).trim()
+  if(title){
+   const name=reply.split(/[.!?\n:]/)[0].replace(/[^\p{L} '\-]/gu,'').trim()
+   const valid=name.length>2&&name.split(/\s+/).length<=7&&!/\b(charge|attack|march|advance|retreat|send|move|push|forward|order)\b/i.test(name)
+   self.postMessage({reply:valid?'The bards shall call it “'+name+'”!':'My scribe is already drawing a very unflattering illustration.'})
+   return
+  }
   if(!reply)throw Error('Empty reply')
   const end=Math.max(reply.lastIndexOf('.'),reply.lastIndexOf('!'),reply.lastIndexOf('?'))
   self.postMessage({reply:end>18?reply.slice(0,end+1):reply})
