@@ -67,6 +67,17 @@ Your company starts with 300 gold. Pay one gold per fifteen troops or part there
 
 Elian considers inbound deliveries and threatened provisions while screening Crown territory. Veska weighs a depot's inventory, incoming cargo and Pact food shortages against immediate military threats. Both consider stocked friendly bases when rebuilding. Explicit missions still take precedence for Elian.
 
+## Phase 5 · Social simulation
+
+Open Diplomacy on the world map. Each captain remembers the promises you made to them in this world. Individual trust and public reputation influence price, duration and willingness to offer favorable terms. Elian becomes cautious on errands when he distrusts the player. Veska watches nearby approaches after betrayal.
+
+* Offer Elian up to ten supplies for gold. Try “I’ll deliver four supplies within three days for 20 gold.” Sign his terms, then send the supplies by courier before the end of the due day. A missed deadline counts as a broken pledge. Payment covers outstanding wages first.
+* Ask Veska for a truce. Try “I’ll pay 50 gold for five days of safe passage.” Payment is immediate. Pact forces allow your company and Elian to pass. Signing ends pending offensive missions. The other armies continue the war. Reneging inside a Pact settlement brings the garrison into play.
+* Breaking an agreement costs 25 trust, 12 reputation and five morale. Keeping one earns ten trust and four reputation. Elian’s troops respond to the success or failure of supply pledges. Markets and traveling parties carry news to the other captain.
+* Plant a false report of an attack on a Pact settlement. Rumors can fade, reach Veska and divert her, or be exposed. Exposure hurts trust and reputation. Contacts need twelve days between false reports.
+
+The hosted AMP worker negotiates these two kinds of agreements from English proposals. The simulation validates signed terms, transfers resources and records outcomes. Only the terms and consequences persist in the world save. These agreements do not affect the separate legacy campaign.
+
 ## Roadmap
 
 1. Living world — persistent geography, independent travel, trade and territorial encounters.

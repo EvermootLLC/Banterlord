@@ -30,7 +30,7 @@ function rank([text,...labels]){
 self.onmessage=async({data:{id,body}})=>{
  try{
   if(body.world){
-   const {council}=await import('./council.mjs?phase=4')
+   const {council}=await import('./council.mjs?phase=5')
    self.postMessage({id,value:await council(body,rank)})
    return
   }
