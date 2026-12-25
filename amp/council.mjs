@@ -41,7 +41,24 @@ async function dispatch(w,text,rank){
  mission.avoid=posture==='evade'
  return {mission}
 }
-function orders(w){
+// Score actual incoming cargo at the recipient's prices. Empty caravans
+// and undispatched inventory are not counted as deliveries.
+function markets(w){
+ return w.sites.map(s=>{
+  let incoming=0,value=0
+  for(const c of w.parties){
+   if(c.kind!=='caravan'||c.target!==s.id||!c.cargo?.qty)continue
+   incoming+=c.cargo.qty
+   value+=c.cargo.qty*(s.prices?.[c.cargo.resource]||0)
+  }
+  const food=(s.goods?.bread||0)+(s.goods?.fish||0)
+  const ready=Math.min(16,s.stock)
+  const supply=s.goods?ready*.7+Math.min(8,food)*.35-(s.shortage?16:0)-Math.min(16,s.prices?.bread||7)*.25:ready*.35
+  const output=food+(s.goods?.tools||0)*2+(s.goods?.flour||0)
+  return {incoming,value,supply,worth:Math.min(15,output)+Math.min(18,value/6)}
+ })
+}
+function orders(w,market){
  const e=w.parties[1]
  const friendly=w.sites.filter(s=>s.owner===e.owner)
  const pressure=w.parties.filter(p=>p.owner==='Iron Pact')
@@ -52,17 +69,28 @@ function orders(w){
   const careful=['return','scout','recruit','resupply','intercept'].includes(goal)
   const avoid=e.mission?.avoid||careful&&(close||needy)
   const key=choose(w,0,e,avoid?{evade:10}:{maintain:10},{contact:close,mission:!!goal})
-  return {avoid:key==='evade'}
+  const site=w.sites[e.target]
+  const reason=site?.shortage?site.name+' is short of rations. Do not count on local stores.':
+   needy?'We need fresh supplies and recruits.':e.hold&&!goal?'Holding for orders.':'Following your orders.'
+  return {avoid:key==='evade',reason}
  }
  const best=score=>friendly.reduce((a,b)=>score(a)<score(b)?a:b)
  const danger=s=>Math.min(...pressure.map(p=>distance(s,p)))
- const base=best(s=>distance(e,s)-s.stock*.4)
+ const base=best(s=>distance(e,s)-market[s.id].supply+(s.stock===0?40:0))
  const front=best(s=>distance(e,s)*.4+danger(s)+s.garrison*.07)
- const key=choose(w,0,e,{provision:needy?10:2,screen:needy?3:10},{contact:close})
- return {target:key==='provision'?base.id:front.id}
+ const hub=best(s=>distance(e,s)*.5+danger(s)-market[s.id].worth-(s.shortage&&market[s.id].incoming?12:0))
+ const cargo=market[hub.id]
+ const weights={provision:needy?14:2,screen:needy?3:9}
+ if(danger(hub)<18&&cargo.worth>=8)weights.protect=11
+ const key=choose(w,0,e,weights,{contact:close,stores:base.stock,shortage:hub.shortage||false,incoming:cargo.incoming})
+ if(key==='provision')return {target:base.id,reason:'Regroup at '+base.name+' for supplies and recruits. '+base.stock+' rations in store.'}
+ if(key==='protect')return {target:hub.id,reason:cargo.incoming?
+  'Cover '+hub.name+' while the Guild delivers '+cargo.incoming+' goods'+(hub.shortage?' during the shortage.':'.'):
+  'Keep the Pact away from the '+hub.name+' stockpile.'}
+ return {target:front.id,reason:'Screen the Crown frontier at '+front.name+'.'}
 }
 function campaign(w){
- const p=w.parties[0]
+ const p=w.parties[0],market=markets(w)
  const own=w.sites.filter(s=>s.owner===p.owner)
  const enemy=w.sites.filter(s=>s.owner!==p.owner)
  const options={},weights={}
@@ -75,13 +103,22 @@ function campaign(w){
  const ready=p.troops>=48&&p.supplies>2&&p.morale>=45
  const current=w.sites[p.target]
  const march=s=>distance(p,s)-(s===current?5:0)
- const retreat=nearest(own,s=>march(s)-Math.min(12,s.stock)*.35)
+ const retreat=nearest(own,s=>march(s)-market[s.id].supply+(s.stock===0?40:0))
  const weak=nearest(enemy,s=>march(s)+s.garrison*.24)
  const rich=nearest(enemy,s=>march(s)-s.stock*.4)
  const vital=nearest(enemy.filter(s=>s.kind==='ford'||s.kind==='fortress'),march)
  const rivals=[w.player,w.parties[1]].filter(t=>distance(t,p)<15||own.some(s=>distance(t,s)<6))
  const threatened=nearest(own.filter(s=>rivals.some(t=>distance(t,s)<6)&&distance(p,s)>2))
- if(!ready)offer('regroup',10,retreat,'Rebuild the column from Pact stores.')
+ const famine=own.some(s=>s.shortage)
+ const depot=nearest(enemy.filter(s=>s.garrison<p.troops*.75&&distance(p,s)<=24&&market[s.id].worth>=9),
+  s=>march(s)+s.garrison*.15-market[s.id].worth)
+ if(!ready)offer('regroup',13,retreat,'Rebuild the column from Pact stores. '+(retreat?.stock||0)+' rations available.')
+ if(ready&&depot){
+  const freight=market[depot.id]
+  offer('seize',famine||freight.value>=45?10:8,depot,freight.incoming?
+   'Take the market before '+freight.incoming+' Guild goods reach the Crown.':
+   famine?'Pact rations are low. Seize Crown provisions.':'Capture a valuable Crown depot.')
+ }
  if(ready&&threatened)offer('reinforce',10,threatened,'Block a Crown incursion on Pact soil.')
  const cut=w.interdictions?.at(-1)
  const road=w.sites[cut?.from]
@@ -93,8 +130,8 @@ function campaign(w){
  if(rich&&rich.stock>=30)offer('raid',ready&&rich.garrison<p.troops*.7?9:4,rich,'Deny the Crown its reserves.')
  offer('assault',ready&&weak?.garrison<p.troops*.6?7:4,weak,'Exploit a thinly held settlement.')
  if(!enemy.length)offer('patrol',7,nearest(own.filter(s=>distance(s,p)>2)),'Secure the remaining roads.')
- const key=choose(w,1,p,weights,{contact:rivals.length>0,holdings:own.length,threat:!!threatened})
- return {veska:options[key],elian:orders(w)}
+ const key=choose(w,1,p,weights,{contact:rivals.length>0,holdings:own.length,threat:!!threatened,shortage:famine,stores:retreat?.stock||0})
+ return {veska:options[key],elian:orders(w,market)}
 }
 // The order of battle is sealed before Elian springs a trap. Only previous
 // ambushes and Pact garrison records are visible to this decision.

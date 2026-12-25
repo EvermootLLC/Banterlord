@@ -22,7 +22,7 @@ For example, ask Elian to keep the campfires burning, move riders through Blackp
 
 * World starts paused. Select a settlement on the chart or by name. March, stop, redirect, advance one day or run at either speed. Time pauses in hidden tabs and while fighting. A seed recreates 6,400 cells, eight regions and 24 sites. The central valley remains recognizable across seeds.
 * Mountains, dunes and glaciers give 60% travel speed. Marsh, forests and tundra give 80%. Other cells allow full travel. Movement follows direct lines. Drawn roads indicate connections. Ownership changes at settlements within fixed geographic districts.
-* Rivers yield fish, marshes medicine, woodland and pine timber, steppe horses, meadow and heath wool, farmland grain, mountains iron, glaciers stone, moors and dunes copper, salt flats salt, vineyards wine and tundra furs. Sites produce into a common store. Winter slows food-related output. Caravans move named cargo toward shortages. Guards, supplies and recruits draw on stores.
+* Rivers yield fish, marshes medicine, woodland and pine timber, steppe horses, meadow and heath wool, farmland grain, mountains iron, glaciers stone, moors and dunes copper, salt flats salt, vineyards wine and tundra furs. Phase 4 tracks separate goods and ready military stores. Winter slows food-related output. Caravans move named cargo toward shortages. Guards, supplies and recruits draw on stores.
 * Armies and patrols choose targets from distance, strength and need, fight each other, retreat and capture holdings. Ordinary parties use simulation rules. Phase 2 adds AMP planning for the two captains.
 * Contact within three cells or entry to an enemy garrison interrupts time. Withdraw for a supply and four morale with four days of protection from field interception, or deploy. The nearest settlement determines defense or assault. Two reusable battlefield layouts represent these engagements. Troop counts, morale and provisions carry into combat. A win near a site takes it, defeat can surrender it. A depleted company receives levies up to 18. Travel to friendly stores for more.
 * One browser-local world autosaves after orders, days and battle results. A reload during combat returns to the encounter. The legacy Valley campaign keeps a separate checkpoint. Captain histories use the existing local memory system.
@@ -54,6 +54,18 @@ Dispatch the mission, march to Highwatch and check Elian’s position before com
 * Elian initially has up to 48 riders within the Guard. Detached riders travel ahead while the other troops count as reserves. Reassignment or completion recombines surviving strength. A stand-by order keeps the detachment still. An interception sends it to the named origin to watch the road.
 * Arriving at the target opens contact. Choosing Attack commits the player, resolves relief once and saves the result. The battle briefing reports the source, casualties and reinforcements added to the tactical roster. Early attacks can miss the interception. Relief is a pre-battle calculation, with no additional playable skirmish.
 * Veska remembers up to twelve observed interceptions. She may sweep the road for six days and choose another route or a heavier escort in response to interceptions within 90 days. She does not receive the player's mission text in her decision inputs.
+
+## Phase 4 · Living economy
+
+Open Market to compare goods. Click a Crown bid to inspect that settlement and Show on map to plan travel. Prices can change during the trip. Trades require a friendly settlement and a company on site. The Guild routes overlay shows caravan journeys in teal and shortages in orange.
+
+Each market keeps separate inventories of sixteen commodities. A mill turns two grain into two flour. A bakery needs two flour to bake three loaves. Forges combine timber and iron into tools that boost extraction. Looms weave wool into cloth. Food becomes ready stores for local armies. Five stores or fewer signals shortage. Harvest, winter, household demand, production inputs and remaining inventory affect prices.
+
+Guild caravans choose routes by expected margin and distance. They pay for cargo on departure and receive the prevailing bid on arrival, retaining unsold goods. Low treasury balances recover through local taxes. Trade with either faction is open to the Guild. The player carries up to 40 units and can issue bread for up to two supplies each. Bids show one unit. Larger lots reprice after each unit.
+
+Your company starts with 300 gold. Pay one gold per fifteen troops or part thereof each day. Three days of arrears can cause desertion, with a minimum remaining strength of 18. Sales or victory bounties can cover unpaid wages. Elian's separate Guard is outside your payroll.
+
+Elian considers inbound deliveries and threatened provisions while screening Crown territory. Veska weighs a depot's inventory, incoming cargo and Pact food shortages against immediate military threats. Both consider stocked friendly bases when rebuilding. Explicit missions still take precedence for Elian.
 
 ## Roadmap
 
