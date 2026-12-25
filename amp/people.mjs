@@ -105,10 +105,11 @@ export function campVoices({speakers,day,dispute,advocate,defends,settled,kind,t
   const battle=a.battles?.find(e=>topic.toLowerCase().includes(e.place.toLowerCase()))||a.battles?.[0]
   const recall=dispute||settled||/battle|remember|fight|honor|loyal|friend|glory|last time/i.test(topic)
   const memory=recall?[battle&&battle.result+' at '+battle.place,battle?.notes?.[0],battle?.honor,a.campMemory,other&&a.bonds?.[other.index]?.why].filter(Boolean).join(' ').slice(0,260):''
-  const context='Answer as '+a.name+' the medieval '+a.role+'. '+voiceStyle+'. '+voice(m)+'. '+standing(loyalty(a))+' to your commander. '+(recall?'Your goal is to '+a.goal+' ':'')+memory+' '+instructions[intent]+' Give only your spoken words. No stage directions. Be witty and specific.'
+  const goal=/goal|dream|hope|brother|ambition|family|what do you want/i.test(topic)?'Your goal is to '+a.goal+' ':''
+  const context='Answer as '+a.name+' the medieval '+a.role+'. '+voiceStyle+'. '+voice(m)+'. '+standing(loyalty(a))+' to your commander. '+goal+memory+' '+instructions[intent]+' Give only your spoken words. No stage directions. Be witty and specific.'
   const prefix=intent==='defend'?'I stand with '+(protect||other?.name||'you')+' because ':
    intent==='challenge'?(position?other.name+', I disagree. ':kind==='honors'&&m.assertiveness>60?'Commander, I fought just as hard. ':'What troubles me is '):
    intent==='reconcile'?(position===0?'Commander, I ':position===1?'Then let us ':'My friends, '):''
-  return {index,intent,context,prefix,temperature:.43+m.fantasy*.003}
+  return {index,intent,context,prefix,temperature:.42+m.fantasy*.002}
  })
 }
