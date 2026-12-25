@@ -11,7 +11,7 @@ export function recall(side,seconds,rows=[]){
  if(!actor.recalled){
   const observer=AMPBridge.actor(actor)
   s.amp.events=rows.map((r,i)=>({id:rows.length-i,tick:0,subject:observer,witnesses:[observer],
-   text:'Alder Ford · '+r.safe+' delivered · '+(r.tags.map(tag=>names[tag]).join(', ')||'No sighting')}))
+   text:(r.place||'Alder Ford')+' · '+(r.leg?r.won?'Vanguard victory':'Pact victory':r.safe+' delivered')+' · '+(r.tags.map(tag=>names[tag]).join(', ')||'No sighting')}))
   actor.memory=s.amp.events.map(e=>e.id)
   const {memory}=AMPBridge.observe(actor,{sense:{margin:0,utility:0}})
   const known=memory.nodes.filter(n=>n.event_type==='outcome'&&n.actor_id===observer)
@@ -41,6 +41,7 @@ export function prepare(side,lesson,seconds){
   const shifts=tag==='rush'?guard:['flank '+flank,'wedge','cavalry']
   return expect(tag==='rush'?'Guard the ford.':'Move riders to the '+(flank==='right'?'west':'east')+'.',{cavalry:shifts,...(strong?{archers:['fire','loose','cavalry']}:{})})
  }
+ if(tag==='secure')return expect('Concentrate volleys on their infantry.',{archers:['fire','loose','infantry']})
  if(tag==='wall'||tag==='attack')return expect('Brace and bypass them.',{infantry:brace,cavalry:raid})
  if(tag==='ridge')return expect('Keep the riders east of their bows.',{cavalry:['shallows','wedge']})
  if(tag==='vacated')return expect('Drive straight for the wagons.',{cavalry:raid,infantry:['intercept','wall']})

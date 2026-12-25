@@ -11,6 +11,20 @@ Lead the Vanguard across Alder Ford. Get two of three wagons to the south gate b
 - Press Tab to ride. Use WASD to steer and Q to switch weapons. Hold the left mouse button and release to strike. Hold the right button to guard.
 - After the battle, select **Watch replay** to review the crossing. The latest completed battle stays in your browser.
 
+## Valley campaign
+
+Alder Ford opens a three-battle run. Success and defeat both advance the story. Each completed battle saves a checkpoint in this browser. Reloading during a battle restarts that leg. Choose **Restart campaign** between battles to return to the ford. Starting a new campaign keeps captain memories.
+
+1. **Alder Ford** — Get two grain wagons through to Greybank. Each delivery adds two supplies to your starting two.
+2. **Rookfen** — Protect the field hospital for 80 seconds. The Pact takes it at 16 seconds of control. Victory earns three supplies.
+3. **Highwatch** — Take the gate standard for 12 seconds before time runs out at 125 seconds. This final battle decides control of the road.
+
+The larger steady force inside the gold ring gains control. Defenders drain capture progress at half speed. Eliminating the other force also wins. Click **Secure** or type “Infantry secure the hospital”. Click the objective tracker to center the camera.
+
+Both sides keep their surviving soldiers, injuries and division morale. Victory rallies the company and brings a limited number of allied recruits. A badly depleted company can receive relief troops. The Pact draws limited local reinforcements. The intermission shows all additions. The commander can ride again after falling.
+
+Each march uses two supplies. Short rations reduce morale, healing and arrows. Spend two more supplies for treatment, or keep them for the next march. The two captains retain their own memories across the valley.
+
 ## Captain memory
 
 Complete an Alder Ford battle, then start another in the same browser. Select either captain’s report to inspect what they remember. Ask Elian “What happened last battle?” or “How can we improve?” His advice weighs repeated orders, losses, wagon safety and wins. Veska prepares for patterns in her own sightings. Current contact and urgent threats take priority over her predictions.

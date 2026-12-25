@@ -19,7 +19,7 @@ export function counter({groups,track=[],seconds,ford}){
  if(!ford||!track.length)return
  const [foot,bows,horse,,redBows,redHorse]=groups
  const carts=ford.wagons.filter(w=>!['safe','captured'].includes(w[1]))
- if(!carts.length)return
+ if(!carts.length&&!ford.post)return
  const riders=project(horse,2,track,seconds,4.5)
  const line=project(foot,0,track,seconds,2.65)
  const archers=project(bows,1,track,seconds,2.3)
@@ -40,6 +40,7 @@ export function counter({groups,track=[],seconds,ford}){
   }
  }
  // A commitment to the crossing leaves little room for the lead cart to turn.
+ if(ford.post)return
  const lead=carts[0],was=track.at(-1).lead
  if(lead[1]==='moving'&&lead[0]>=-11&&lead[0]<7&&was!=null&&lead[0]>was&&live(2)&&
     redHorse[2]<8&&(!horse[0]||distance(horse,redHorse)>13)){

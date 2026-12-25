@@ -1,7 +1,7 @@
 // Shared by the battle journal and the AMP worker. Each row is one outcome,
 // with the observer's own evidence. Never use the number of simulation ticks as votes.
 export const names={
- west:'western flanks',east:'eastern flanks',rush:'cavalry charges',ridge:'bows on the west rise',
+ secure:'a push on the objective',defend:'defensive stands',assault:'assaults',west:'western flanks',east:'eastern flanks',rush:'cavalry charges',ridge:'bows on the west rise',
  wall:'shield walls',escort:'close escorts',screen:'rear guards',ford:'holding the ford',
  shallows:'the eastern shallows',attack:'an early attack',withdraw:'withdrawals',hold:'holding position',
  fire:'focused volleys',vacated:'moving off the road',wedge:'wedge formations',loose:'loose formations',
@@ -14,7 +14,7 @@ export function summarize(rows){
    if(!Object.hasOwn(names,tag))continue
    const t=tally.get(tag)||{tag,count:0,wins:0,losses:0,unsafe:0,score:0,recent:i}
    t.count++
-   t.wins+=Number(row.safe>=2)
+   t.wins+=Number(row.won??row.safe>=2)
    t.losses+=row.losses
    t.unsafe+=Number(row.exposed)
    t.score+=Math.pow(.76,i)/(1+.25*rank)

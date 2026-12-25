@@ -24,6 +24,8 @@ export function decide(body,tasks=[]){
   if(own[i][0]&&(routing||morale<35||condition==='disordered'&&engaged))pressure[kinds[i]]=routing?'routing':morale<35?'shaken':'disordered'
  }
  const broken=Object.keys(pressure).length
+ const post=ford?.post
+ const defending=post&&(post.defend?!side:!!side)
  const forecast=side&&ford?counter(body):null
  const observation=forecast?.key==='flank'?forecast.wing:forecast?.key
  const learned=ford&&!broken&&!blocked&&!forecast&&(side||body.autonomous)&&
@@ -81,12 +83,20 @@ export function decide(body,tasks=[]){
   }
   // A reserve can cover a broken division, even when another wing is routing.
   if(broken&&!danger&&kind===relief)offer('reinforce',9,ford?(side?'intercept':exposed||pressure.infantry?'escort':'screen'):'charge',shield)
-  if(!danger&&archer){
+  if(post&&!danger){
+   const threatened=side?post.blue>post.red:post.red>post.blue
+   offer('guard',9,'secure',shield)
+   // The Highwatch garrison contests the bridgehead until the standard is threatened.
+   if(side&&defending&&infantry&&!threatened&&post.progress<1&&seconds<42)offer('fortify',10,'ford','wall')
+   if(archer&&gap<32)offer('defend',10,'fire',shield,close?'cavalry':'infantry')
+   if(horse&&close&&!threatened&&defending)offer('assault',10,'charge',shield,'cavalry')
+  }
+  if(!post&&!danger&&archer){
    offer('defend',gap<8?9:1,'retreat','loose',null,5)
    offer('guard',gap<=32?8:3,'fire','loose',close?'cavalry':'infantry')
    offer('patrol',gap>32?6:2,ford&&!side?'rise':'advance','loose',null,10)
   }
-  if(!danger&&ford){
+  if(!post&&!danger&&ford){
    if(side){
     offer('raid',infantry?8:horse?(exposed||blocked||dist(u,center)<28?9:6):exposed?7:2,'intercept',shield)
     if(horse){
@@ -102,7 +112,7 @@ export function decide(body,tasks=[]){
      offer('fortify',sweeping&&!close?9:3,'ford','row')
     }
    }
-  }else if(!danger&&!archer){
+  }else if(!post&&!danger&&!archer){
    offer('fight',gap<19||seconds>18?9:4,'charge',shield,close?'cavalry':horse?'archers':'infantry')
    offer('patrol',horse?8:6,horse?(side?'flank left':'flank right'):'advance',shield,null,10)
   }
@@ -114,7 +124,8 @@ export function decide(body,tasks=[]){
   }
   const memoryMove=learned?.moves[kind]
   if(memoryMove&&!danger&&!task&&gap>14){
-   offer('recall',10,...memoryMove)
+   if(post&&['escort','intercept','ford','screen','rise'].includes(memoryMove[0]))offer('recall',10,'secure',shield)
+   else offer('recall',10,...memoryMove)
    for(const k in weights)if(k!=='recall')weights[k]=Math.min(7,weights[k])
   }
   // An understood player directive outranks ordinary personality preferences.
@@ -133,7 +144,8 @@ export function decide(body,tasks=[]){
   const proposal=options[key]
   if(!proposal)throw Error('No approved maneuver')
   trace.push([kind,key,decision.engine.request.context.scope.revision,decision.engine.alternatives.length])
-  const {action,formation,target,distance}=proposal
+  let {action,formation,target,distance}=proposal
+  if(post&&['escort','screen','intercept'].includes(action))action='secure'
   if(key==='pressure'){
    const move=({charge:'charge their '+target,intercept:'hit the convoy',ford:'block the crossing',shallows:'cut them off in the shallows',hold:'brace for the wall',fire:'focus on their '+target})[action]
    counters.push(kind+' '+move)
@@ -155,7 +167,7 @@ export function decide(body,tasks=[]){
   if(o.action||o.formation)orders.push(o)
  }
  const prediction=counters.length?{key:forecast.key,signal:forecast.signal,orders:counters.join(', ')}:null
- const reply=applied?learned.signal:prediction?'Counter · '+prediction.orders:[...new Set([...reports,...reactions])].join(' · ')||
+ const reply=post&&!prediction?(applied?(side?'I remember their ':'I remember our ')+lesson.label+'. '+(side&&lesson.tag==='secure'?'Focus on infantry. ':''):'')+(reports.join(' · ')||(broken?'Reform around the ':defending?'Defend the ':'Take the ')+post.name):applied?learned.signal:prediction?'Counter · '+prediction.orders:[...new Set([...reports,...reactions])].join(' · ')||
   (waiting&&!active.length?'Watching for your signal':broken?'Regroup under pressure':
   side?(ford?exposed?'Exploit the unguarded wagons':blocked?'Keep the road blocked':'Cut off the convoy':'Press the weakest flank'):
   close?'Counter their riders':sweeping?'Watch their cavalry sweep':ford?(blocked?'Clear the road':'Bring the wagons home'):'Cover the bowmen')
