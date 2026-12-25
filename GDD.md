@@ -23,11 +23,26 @@ For example, ask Elian to keep the campfires burning, move riders through Blackp
 * World starts paused. Select a settlement on the chart or by name. March, stop, redirect, advance one day or run at either speed. Time pauses in hidden tabs and while fighting. A seed recreates 6,400 cells, eight regions and 24 sites. The central valley remains recognizable across seeds.
 * Mountains, dunes and glaciers give 60% travel speed. Marsh, forests and tundra give 80%. Other cells allow full travel. Movement follows direct lines. Drawn roads indicate connections. Ownership changes at settlements within fixed geographic districts.
 * Rivers yield fish, marshes medicine, woodland and pine timber, steppe horses, meadow and heath wool, farmland grain, mountains iron, glaciers stone, moors and dunes copper, salt flats salt, vineyards wine and tundra furs. Sites produce into a common store. Winter slows food-related output. Caravans move named cargo toward shortages. Guards, supplies and recruits draw on stores.
-* Armies and patrols choose targets from distance, strength and need, fight each other, retreat and capture holdings. These decisions use simulation rules. The two AMP captains operate in tactical combat. Strategic language planning is a later milestone.
+* Armies and patrols choose targets from distance, strength and need, fight each other, retreat and capture holdings. Ordinary parties use simulation rules. Phase 2 adds AMP planning for the two captains.
 * Contact within three cells or entry to an enemy garrison interrupts time. Withdraw for a supply and four morale with four days of protection from field interception, or deploy. The nearest settlement determines defense or assault. Two reusable battlefield layouts represent these engagements. Troop counts, morale and provisions carry into combat. A win near a site takes it, defeat can surrender it. A depleted company receives levies up to 18. Travel to friendly stores for more.
 * One browser-local world autosaves after orders, days and battle results. A reload during combat returns to the encounter. The legacy Valley campaign keeps a separate checkpoint. Captain histories use the existing local memory system.
 
 Acceptance requires two divergent openings from one seed, repeatable simulation across reloads, a change of hands without player input and battle consequences that survive the return to the map.
+
+## Phase 2 · Independent captains
+
+Elian leads the Greybank Guard. Your company stays under your control. Select a place to draft an order or type one below the map. Dispatch immediately replaces the previous mission. Run the clock or step a day at a time. Open Elian’s dispatches for his last twelve reports.
+
+* “Scout Westmere for two days, avoid battle, then return to Greybank.”
+* “Raid northern supply lines, then fall back to Greybank before winter.”
+* “Recruit at Greybank and guard it for five days.”
+* “Capture Highwatch.” A garrison may defeat the expedition.
+
+Durations count time on site. Travel takes additional days. Return without a destination means the settlement nearest Elian when dispatched. Recall targets the settlement nearest you when ordered. A missed deadline or rout can interrupt the plan. After finishing he holds for orders. His troop count, stores, route and reports persist alongside the world.
+
+Before orders, Elian screens threatened Crown settlements and seeks supplies. Veska chooses between pressing a crossing, reinforcing threatened holdings, exploiting vulnerable sites and regrouping. She responds to observed positions and strengths without reading your orders.
+
+The hosted build runs AMP in a browser worker. The interpreter maps English to scout, guard, raid, capture, recruit, resupply and return actions. A local semantic model can help classify unclear requests. The simulation checks the resulting plan. Troop splitting and arbitrary conditional programs remain outside this phase. Local rules keep the simulation running if the worker fails.
 
 ## Roadmap
 

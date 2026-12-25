@@ -29,6 +29,11 @@ function rank([text,...labels]){
 }
 self.onmessage=async({data:{id,body}})=>{
  try{
+  if(body.world){
+   const {council}=await import('./council.mjs?phase=2')
+   self.postMessage({id,value:await council(body,rank)})
+   return
+  }
   let tasks=[]
   if(!body.side&&!body.autonomous){
    const text=body.mission
