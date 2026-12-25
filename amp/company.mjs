@@ -39,7 +39,7 @@ export function evaluate(a,i,p){
  const scores={trade:100-m.altruism+(p.gold<50?30:0),rally:(m.warmth+m.altruism)/2+(100-p.morale)*.7,
   forage:(m.deliberation+m.altruism)/2+(20-p.supplies)*3,scout:(m.assertiveness+100-m.deliberation+m.fantasy)/3+24}
  scores[roles[i][0]]+=36
- const obey=m.dutifulness+a.trust/3>=55
+ const obey=m.dutifulness+authority(a)/3>=55
  const eligible=Object.keys(scores).filter(k=>available[k])
  if(obey&&available[order])scores[order]+=250
  const best=eligible.sort((x,y)=>scores[y]-scores[x])[0]
@@ -78,3 +78,10 @@ export function serve(w,plans={}){
  }
  return speed
 }
+
+// Existing realms start from the trust earned in Greybank.
+export function loyalty(a){return a.loyalty??Math.round(30+a.trust*.4)}
+export function authority(a){return Math.max(0,Math.min(100,a.trust+(loyalty(a)-50)*1.6))}
+export function bond(a,id){return a.bonds?.[id]?.value??a.ties?.find(t=>t.id===id)?.bond??50}
+export const standing=n=>n>=75?'Devoted':n>=60?'Loyal':n>=40?'Steady':n>=25?'Wavering':'Disaffected'
+export const feeling=n=>n>=75?'Sworn friend':n>=60?'Friend':n<=30?'Rival':n<=42?'Strained':'Comrade'

@@ -30,7 +30,7 @@ function rank([text,...labels]){
 self.onmessage=async({data:{id,body}})=>{
  try{
   if(body.fieldmate){
-   const {combatPlan}=await import('./people.mjs?phase=9')
+   const {combatPlan}=await import('./people.mjs?phase=10')
    self.postMessage({id,value:await combatPlan(body.fieldmate,rank)})
    return
   }
@@ -40,7 +40,7 @@ self.onmessage=async({data:{id,body}})=>{
    return
   }
   if(body.character){
-   const {decide}=await import('./people.mjs?phase=8')
+   const {decide}=await import('./people.mjs?phase=10')
    self.postMessage({id,value:decide(body)})
    return
   }
@@ -48,7 +48,7 @@ self.onmessage=async({data:{id,body}})=>{
    const {council}=await import('./council.mjs?phase=5')
    const value=await council(body,rank)
    if(!body.text&&!body.negotiate&&body.attack==null&&body.w.people?.some(a=>a?.hired)){
-    const {companyPlan}=await import('./people.mjs?phase=8')
+    const {companyPlan}=await import('./people.mjs?phase=10')
     value.company=companyPlan(body.w)
    }
    self.postMessage({id,value})

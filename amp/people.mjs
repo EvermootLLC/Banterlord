@@ -1,7 +1,7 @@
 import {AMPBridge} from './runtime.mjs'
 import {observe,s} from './host.mjs'
 
-import {members,roles,signals,mind,evaluate} from './company.mjs'
+import {members,roles,signals,mind,evaluate,authority,loyalty} from './company.mjs?v=2'
 let sequence=0
 function identity(actor,person,index){
  if(!roles[index])return
@@ -16,7 +16,7 @@ export function companyPlan(w){
   Object.assign(actor,{id:i+1,name:a.name,role:a.role,trait:a.trait,learnedGoal:a.goal})
   identity(actor,a,i)
   const {weights}=evaluate(a,i,w.player)
-  const sense={margin:0,utility:0,morale:w.player.morale,supplies:w.player.supplies,trust:a.trust,...actor.companion}
+  const sense={margin:0,utility:0,morale:w.player.morale,supplies:w.player.supplies,trust:a.trust,loyalty:loyalty(a),...actor.companion}
   plans[i]=AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id
  }
  return plans
@@ -31,7 +31,7 @@ export function decide({character:{w,index,text}}){
  s.world.name='Greybank'
  s.title=person.role
  const m=actor.companion
- const friendly=(m?(m.warmth+m.altruism-100)*.24:0)+person.trust+person.affection*.25+(w.social.reputation-50)*.2
+ const friendly=(m?(m.warmth+m.altruism-100)*.24:0)+(m?authority(person):person.trust)+person.affection*.25+(w.social.reputation-50)*.2
  const interest=person.respect+person.trust
  const question=String(text).toLowerCase()
  const rumor=/\b(rumou?r|gossip|heard|news|secret|whisper|intel)\w*/.test(question)
@@ -63,9 +63,9 @@ export async function combatPlan({person,index,text,hp,danger,time},rank){
  Object.assign(actor,{id:index+1,name:person.name,role:person.role,trait:person.trait,learnedGoal:person.goal})
  identity(actor,person,index)
  const m=actor.companion
- const choice=judgment(order,m,person.trust,hp,danger)
+ const choice=judgment(order,m,authority(person),hp,danger)
  const weights={follow:3,objective:4,[order]:6,[choice]:10}
- const sense={margin:0,utility:0,health:hp,danger,trust:person.trust,...m}
+ const sense={margin:0,utility:0,health:hp,danger,loyalty:loyalty(person),trust:person.trust,...m}
  const action=AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id
  return {order,action}
 }
