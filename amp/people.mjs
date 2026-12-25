@@ -1,7 +1,7 @@
 import {AMPBridge} from './runtime.mjs'
 import {observe,s} from './host.mjs'
 
-import {members,roles,signals,mind,evaluate,authority,loyalty} from './company.mjs?v=2'
+import {members,roles,signals,mind,evaluate,authority,loyalty,bond,voice,standing} from './company.mjs?v=2'
 let sequence=0
 function identity(actor,person,index){
  if(!roles[index])return
@@ -80,4 +80,35 @@ export async function settlement({text,person,index,names,day,heard},rank){
  const weights=wary?{doubt:10,accept:3}:{doubt:3,accept:10}
  const sense={margin:0,utility:0,loyalty:loyalty(person),trust:person.trust,heard,...m}
  return {intent,stance:AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id}
+}
+
+// Each character evaluates the same public conversation using only their
+// own profile and private recollections. No generated text becomes a command.
+export function campVoices({speakers,day,dispute,advocate,defends,settled,kind,topic}){
+ return speakers.map(({person:a,index,voiceStyle,other},position)=>{
+  const actor=observe(0,day,'campfire-'+index)
+  Object.assign(actor,{id:index+1,name:a.name,role:a.role,trait:a.trait,learnedGoal:a.goal})
+  identity(actor,a,index)
+  const m=actor.companion,affinity=other?bond(a,other.index):50
+  const protect=advocate===index&&defends
+  const weights={confide:6,defend:3,challenge:3,reconcile:3}
+  const preferred=settled?'reconcile':protect?'defend':dispute?(position===0&&m.deliberation>70?'confide':'challenge'):position&&affinity<=35?'challenge':'confide'
+  weights[preferred]=10
+  const sense={margin:0,utility:0,trust:a.trust,loyalty:loyalty(a),affinity,dispute,settled,...m}
+  const intent=AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id
+  const instructions={
+   reconcile:'Respond to the ruling in your own words.',
+   defend:'Speak up for '+(protect||other?.name||'your commander')+'.',
+   challenge:position?'Push back against the previous speaker with a concrete objection.':'Explain your grievance to the commander.',
+   confide:'Answer directly with a personal detail.'
+  }
+  const battle=a.battles?.find(e=>topic.toLowerCase().includes(e.place.toLowerCase()))||a.battles?.[0]
+  const recall=dispute||settled||/battle|remember|fight|honor|loyal|friend|glory|last time/i.test(topic)
+  const memory=recall?[battle&&battle.result+' at '+battle.place,battle?.notes?.[0],battle?.honor,a.campMemory,other&&a.bonds?.[other.index]?.why].filter(Boolean).join(' ').slice(0,260):''
+  const context='Answer as '+a.name+' the medieval '+a.role+'. '+voiceStyle+'. '+voice(m)+'. '+standing(loyalty(a))+' to your commander. '+(recall?'Your goal is to '+a.goal+' ':'')+memory+' '+instructions[intent]+' Give only your spoken words. No stage directions. Be witty and specific.'
+  const prefix=intent==='defend'?'I stand with '+(protect||other?.name||'you')+' because ':
+   intent==='challenge'?(position?other.name+', I disagree. ':kind==='honors'&&m.assertiveness>60?'Commander, I fought just as hard. ':'What troubles me is '):
+   intent==='reconcile'?(position===0?'Commander, I ':position===1?'Then let us ':'My friends, '):''
+  return {index,intent,context,prefix,temperature:.43+m.fantasy*.003}
+ })
 }

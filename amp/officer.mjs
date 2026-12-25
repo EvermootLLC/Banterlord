@@ -30,7 +30,8 @@ function rank([text,...labels]){
 self.onmessage=async({data:{id,body}})=>{
  try{
   if(body.mediate){
-   const {settlement}=await import('./people.mjs?phase=11')
+   const {settlement,campVoices}=await import('./people.mjs?phase=12')
+   if(body.mediate.speakers){self.postMessage({id,value:campVoices(body.mediate)});return}
    self.postMessage({id,value:await settlement(body.mediate,rank)})
    return
   }

@@ -35,12 +35,24 @@ self.onmessage=async({data})=>{
    chat[0].content='Invent a comical medieval nickname in 3 to 5 words. Return only the nickname, without explanation.'
    chat[1].content='Give a funny name to this '+(tactics.startsWith('In my ledger')?'character':'military maneuver')+': '+tactics
   }
-  const options=title?{max_new_tokens:14,do_sample:true,temperature:0.8}:data.aldren?{max_new_tokens:60,do_sample:true,temperature:tactics?0.34:0.67,top_p:0.9,
+  if(data.camp){
+   chat[0].content=data.context
+   chat[chat.length-1].content=data.text
+  }
+  const options=title?{max_new_tokens:14,do_sample:true,temperature:0.8}:data.aldren||data.camp?{max_new_tokens:data.camp?44:60,do_sample:true,temperature:data.camp?data.temperature:tactics?0.34:0.67,top_p:0.9,
    streamer:new Streamer(generate.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:chunk=>self.postMessage({chunk})})
   }:{max_new_tokens:58,do_sample:false}
-  const out=await generate(chat,{...options,repetition_penalty:1.14,return_full_text:false})
+  const prompt=data.camp&&data.prefix?generate.tokenizer.apply_chat_template(chat,{tokenize:false,add_generation_prompt:true})+data.prefix.trimEnd():chat
+  const out=await generate(prompt,{...options,repetition_penalty:1.14,return_full_text:false})
   const answer=out[0].generated_text
-  const reply=(typeof answer==='string'?answer:answer.at(-1).content).trim()
+  let reply=(typeof answer==='string'?answer:answer.at(-1).content).trim()
+  if(data.camp){
+   const line=reply.split('\n').find(part=>/[a-z]{2,}/i.test(part))
+   if(!line)throw Error('No spoken reply')
+   const spoken=line.replace(/^[A-Za-z]{2,18}:\s*/,'').trim()
+   const first=spoken.match(/^.{10,}?[.!?](?:[”"])?(?=\s|$)/)?.[0]
+   reply=data.prefix+(first&&!first.endsWith('...')?first:spoken)
+  }
   if(title){
    const name=reply.split(/[.!?\n:]/)[0].replace(/[^\p{L} '\-]/gu,'').trim()
    const valid=name.length>2&&name.split(/\s+/).length<=7&&!/\b(charge|attack|march|advance|retreat|send|move|push|forward|order)\b/i.test(name)
