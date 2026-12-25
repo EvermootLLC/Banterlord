@@ -39,6 +39,11 @@ self.onmessage=async({data})=>{
    chat[0].content=data.context
    chat[chat.length-1].content=data.text
   }
+  if(data.camp&&data.ground){
+   const {groundedReply}=await import('./constrained.mjs')
+   const reply=await groundedReply(generate,chat,data)
+   self.postMessage({reply});return
+  }
   const options=title?{max_new_tokens:14,do_sample:true,temperature:0.8}:data.aldren||data.camp?{max_new_tokens:data.camp?44:60,do_sample:true,temperature:data.camp?data.temperature:tactics?0.34:0.67,top_p:0.9,
    streamer:new Streamer(generate.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:chunk=>self.postMessage({chunk})})
   }:{max_new_tokens:58,do_sample:false}
