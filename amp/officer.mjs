@@ -29,6 +29,11 @@ function rank([text,...labels]){
 }
 self.onmessage=async({data:{id,body}})=>{
  try{
+  if(body.mediate){
+   const {settlement}=await import('./people.mjs?phase=11')
+   self.postMessage({id,value:await settlement(body.mediate,rank)})
+   return
+  }
   if(body.fieldmate){
    const {combatPlan}=await import('./people.mjs?phase=10')
    self.postMessage({id,value:await combatPlan(body.fieldmate,rank)})

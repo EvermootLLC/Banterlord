@@ -69,3 +69,15 @@ export async function combatPlan({person,index,text,hp,danger,time},rank){
  const action=AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id
  return {order,action}
 }
+import {interpretMediation} from './mediation.mjs'
+export async function settlement({text,person,index,names,day,heard},rank){
+ const intent=await interpretMediation(text,names,rank)
+ const actor=observe(0,day,'mediation-'+index)
+ Object.assign(actor,{id:index+1,name:person.name,role:person.role,trait:person.trait,learnedGoal:person.goal})
+ identity(actor,person,index)
+ const m=actor.companion
+ const wary=!heard&&(m.deliberation>65||loyalty(person)<25)&&m.warmth<75
+ const weights=wary?{doubt:10,accept:3}:{doubt:3,accept:10}
+ const sense={margin:0,utility:0,loyalty:loyalty(person),trust:person.trust,heard,...m}
+ return {intent,stance:AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id}
+}
