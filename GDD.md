@@ -24,7 +24,7 @@ For example, ask Elian to keep the campfires burning, move riders through Blackp
 * Mountains, dunes and glaciers give 60% travel speed. Marsh, forests and tundra give 80%. Other cells allow full travel. Movement follows direct lines. Drawn roads indicate connections. Ownership changes at settlements within fixed geographic districts.
 * Rivers yield fish, marshes medicine, woodland and pine timber, steppe horses, meadow and heath wool, farmland grain, mountains iron, glaciers stone, moors and dunes copper, salt flats salt, vineyards wine and tundra furs. Phase 4 tracks separate goods and ready military stores. Winter slows food-related output. Caravans move named cargo toward shortages. Guards, supplies and recruits draw on stores.
 * Armies and patrols choose targets from distance, strength and need, fight each other, retreat and capture holdings. Ordinary parties use simulation rules. Phase 2 adds AMP planning for the two captains.
-* Contact within three cells or entry to an enemy garrison interrupts time. Withdraw for a supply and four morale with four days of protection from field interception, or deploy. The nearest settlement determines defense or assault. Two reusable battlefield layouts represent these engagements. Troop counts, morale and provisions carry into combat. A win near a site takes it, defeat can surrender it. A depleted company receives levies up to 18. Travel to friendly stores for more.
+* Contact within three cells or entry to an enemy garrison interrupts time. Withdraw for a supply and four morale with four days of protection from field interception, or deploy. The nearest settlement determines defense or assault. Phase 6 generates a field from the encounter tile. Troop counts, morale and provisions carry into combat. A win near a site takes it, defeat can surrender it. A depleted company receives levies up to 18. Travel to friendly stores for more.
 * One browser-local world autosaves after orders, days and battle results. A reload during combat returns to the encounter. The legacy Valley campaign keeps a separate checkpoint. Captain histories use the existing local memory system.
 
 Acceptance requires two divergent openings from one seed, repeatable simulation across reloads, a change of hands without player input and battle consequences that survive the return to the map.
@@ -77,6 +77,16 @@ Open Diplomacy on the world map. Each captain remembers the promises you made to
 * Plant a false report of an attack on a Pact settlement. Rumors can fade, reach Veska and divert her, or be exposed. Exposure hurts trust and reputation. Contacts need twelve days between false reports.
 
 The hosted AMP worker negotiates these two kinds of agreements from English proposals. The simulation validates signed terms, transfers resources and records outcomes. Only the terms and consequences persist in the world save. These agreements do not affect the separate legacy campaign.
+
+## Phase 6 · Dynamic warfare
+
+The player’s map cell, four neighboring biomes, location type, world seed and day determine the battlefield. Map forecasts change by region every two days. The briefing lists current conditions, the objective and expected reinforcements. The minimap marks rough ground and river crossings. Scenery is procedural, with level fighting surfaces and a marked patch of difficult terrain.
+
+* A ford becomes a bridgehead. Towns and markets center on a market square, fortresses on a gate standard, and camps on a command post. The larger steady force controls the ring. Defenders reverse capture at half speed.
+* A raid on a village, farm or mine puts up to eight stores at stake. Wilderness and abbey encounters use a signal beacon. Both sides accumulate control time independently. Reach 25 seconds or lead at the deadline. The Pact wins ties.
+* Bow ranges are 32 m in clear weather, 25 m in rain, 23 m in snow and 18 m in fog. Rain and snow slow movement. Rough ground costs cavalry more speed than infantry.
+* Nearby garrisons can lend troops when the company has room. Surviving auxiliaries return to their garrison. Large forces can arrive in two groups. Pact relief that survives the strategic interception enters from the map edge after a delay based on travel and weather. Each side has a 120-soldier roster limit.
+* AMP commanders account for the weather, objective, ground and reinforcement schedule. Player instructions still take priority. Replays preserve the arrival timeline and require a matching battlefield.
 
 ## Roadmap
 

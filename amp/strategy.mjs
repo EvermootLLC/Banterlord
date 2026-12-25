@@ -6,6 +6,62 @@ import {kinds} from './missions.mjs'
 let serial=0
 const intentNames={escort:'Protect the caravan',delay:'Buy time for the column',defensive:'Preserve our strength',counter:'Stop their riders',flank:'Turn their flank',hunt:'Silence their bows',protect:'Shield our archers',attack:'Press the attack',withdraw:'Break contact',hold:'Hold position',reinforce:'Cover the broken line',ford:'Secure the crossing',rally:'Reform the ranks',high:'Take the high ground',east:'Cross the eastern shallows',cease:'Hold fire'}
 const dist=(a,b)=>Math.hypot(a[1]-b[1],a[2]-b[2])
+// Forecast only advertised arrivals. Neither captain reads hidden unit positions.
+function readField(field,side,seconds){
+ const waves=field.waves||[]
+ const soon=which=>waves.some(w=>w.side===which&&w.count>0&&w.at>seconds&&w.at-seconds<=18)
+ return {
+  ...field,range:({Rain:25,Snow:23,Fog:18})[field.weather]||32,
+  coming:soon(side),opposition:soon(1-side),
+  joined:waves.some(w=>w.side===side&&w.count>0&&seconds>=w.at&&seconds-w.at<9)
+ }
+}
+// Project the shortest approach onto the rough patch before choosing a wing.
+function crossesRough(f,unit,p){
+ const dx=p.x-unit[1],dz=p.z-unit[2]
+ const t=Math.min(1,Math.max(0,((f.roughX-unit[1])*dx+(f.roughZ-unit[2])*dz)/(dx*dx+dz*dz||1)))
+ return Math.hypot(unit[1]+dx*t-f.roughX,unit[2]+dz*t-f.roughZ)<f.roughRadius+3
+}
+function maneuver(f,post,side,kind,u,gap,seconds,defending,threatened,close){
+ const objective=post.name.toLowerCase()
+ const distance=Math.hypot(u[1]-post.x,u[2]-post.z)
+ const urgent=post.race||post.mode==='raid'||(defending?threatened||post.progress>0:post.limit-seconds<30)
+ const push=side?'Drive on the ':'Press for the '
+ const secure=(formation,why)=>['secure',formation,null,why]
+ if(kind==='archers'){
+  if(gap<=f.range)return ['fire','loose',close?'cavalry':'infantry',f.weather==='Clear'?'Bows in range. Loose!':f.weather+' · Targets inside '+f.range+' m. Loose!']
+  if(f.range<32)return secure('grid',f.weather+' limits our bows to '+f.range+' m. Close ranks.')
+  return secure('loose','Spread the bows behind the '+objective+'.')
+ }
+ if(kind==='infantry'){
+  if(post.race){
+   const behind=side?post.blueTime>post.redTime:post.redTime>post.blueTime
+   return distance>post.radius?secure('grid',behind?'Recover the beacon before they signal.':'Race to the beacon in close ranks.'):
+    secure('wall','Keep shields around the beacon.')
+  }
+  if(post.mode==='raid'&&!defending&&distance>post.radius)return secure('grid','Rush the supply cache before they close ranks.')
+  if(f.joined)return secure('wall','Fresh troops here. '+push+objective+'.')
+  if(!defending&&f.opposition&&distance>14)return secure('grid',push+objective+' before their reserves arrive.')
+  if(gap>18&&distance>15&&(f.river||f.weather==='Rain'||f.weather==='Snow'))
+   return secure('grid',f.river?'Cross in tight ranks. Form shields on the far bank.':f.weather+' slows the march. Close up and move.')
+  return secure('wall',(defending?'Shield the ':push)+objective+'.')
+ }
+ if(post.race)return secure('wedge','Riders, claim the beacon for our signal!')
+ if(urgent)return secure('wedge',(defending?'Riders, reinforce the ':push)+objective+'!')
+ if(f.joined&&gap<18)return ['charge','wedge',close?'cavalry':'infantry','The reserves are here. Riders, charge!']
+ if(f.coming&&gap>15&&!f.opposition&&post.limit-seconds>45)
+  return ['hold','row',null,'Hold the riders until our reserves arrive.']
+ if(f.opposition&&!defending)return secure('wedge','Beat their reinforcements to the '+objective+'.')
+ if(close&&defending)return ['charge','wedge','cavalry','Turn their riders away from the '+objective+'.']
+ if(f.weather==='Fog')return secure('row','Fog hides their approach. Screen the '+objective+'.')
+ if(!defending&&distance>24&&seconds<12&&crossesRough(f,u,post)){
+  const wing=(f.roughX<post.x)!==!!side?'right':'left'
+  return ['flank '+wing,'wedge','archers','Riders, swing '+wing+' around the rough ground.']
+ }
+ if(f.weather!=='Clear')return secure('row',f.weather+' slows the horses. Keep the riders together.')
+ return secure('wedge',(defending?'Protect the ':push)+objective+'.')
+}
+
 export function decide(body,tasks=[]){
  const {side,seconds,groups,previous,scope,ford}=body
  const {actor,lesson,count=0}=recall(side,seconds,body.episodes)
@@ -25,6 +81,8 @@ export function decide(body,tasks=[]){
  }
  const broken=Object.keys(pressure).length
  const post=ford?.post
+ const field=post&&ford.field?readField(ford.field,side,seconds):null
+ const calls=[]
  const defending=post&&(post.defend?!side:!!side)
  const forecast=side&&ford?counter(body):null
  const observation=forecast?.key==='flank'?forecast.wing:forecast?.key
@@ -83,7 +141,13 @@ export function decide(body,tasks=[]){
   }
   // A reserve can cover a broken division, even when another wing is routing.
   if(broken&&!danger&&kind===relief)offer('reinforce',9,ford?(side?'intercept':exposed||pressure.infantry?'escort':'screen'):'charge',shield)
-  if(post&&!danger){
+  let fieldMove
+  if(field&&!task&&!danger&&!waiting&&!(broken&&kind===relief)){
+   const threatened=side?post.blue>post.red:post.red>post.blue
+   fieldMove=maneuver(field,post,side,kind,u,gap,seconds,defending,threatened,close)
+   offer('terrain',10,...fieldMove.slice(0,3))
+   offer('guard',5,'secure',shield)
+  }else if(post&&!field&&!danger){
    const threatened=side?post.blue>post.red:post.red>post.blue
    offer('guard',9,'secure',shield)
    // The Highwatch garrison contests the bridgehead until the standard is threatened.
@@ -118,13 +182,13 @@ export function decide(body,tasks=[]){
   }
   // Readiness and immediate self-defence come before a predicted maneuver.
   const response=forecast?.moves[kind]
-  if(response&&!danger&&!(archer&&gap<8)&&!(broken&&kind===relief)){
+  if(response&&!danger&&!(field&&archer&&gap>field.range)&&!(archer&&gap<8)&&!(broken&&kind===relief)){
    offer('pressure',10,...response)
    for(const k in weights)if(k!=='pressure')weights[k]=Math.min(7,weights[k])
   }
   const memoryMove=learned?.moves[kind]
-  if(memoryMove&&!danger&&!task&&gap>14){
-   if(post&&['escort','intercept','ford','screen','rise'].includes(memoryMove[0]))offer('recall',10,'secure',shield)
+  if(memoryMove&&!danger&&!task&&gap>14&&(!field||!field.coming&&!field.opposition&&!field.joined&&field.weather==='Clear'&&!field.river&&post.progress===0)){
+   if(post&&['escort','intercept','ford','screen','rise',...(field?['shallows']:[])].includes(memoryMove[0]))offer('recall',10,'secure',shield)
    else offer('recall',10,...memoryMove)
    for(const k in weights)if(k!=='recall')weights[k]=Math.min(7,weights[k])
   }
@@ -136,11 +200,13 @@ export function decide(body,tasks=[]){
    enemyFoot:foes[0][0],enemyBows:bows[0],enemyHorse:riders[0],mission:!!task}
   // The host estimates effects. ARK supplies observed facts and MYNDSET
   // projects this captain's identity before POE ranks the legal actions.
+  if(field)Object.assign(facts,{rangeLimit:field.range,river:field.river,rough:crossesRough(field,u,post),reservesComing:field.coming,enemyReserves:field.opposition,freshTroops:field.joined,defending})
   if(lesson)Object.assign(facts,{priorBattles:count,priorUses:lesson.count,priorWins:lesson.wins})
   const decision=AMPBridge.plan(actor,{sense:facts,deltas:weights},weights,weights,++serial)
   const key=decision.engine.recommended_action_id
   arkCount=decision.engine.request.context.facts.memory_count||0
   if(key==='recall')applied=true
+  if(key==='terrain')calls.push({kind,text:fieldMove[3]})
   const proposal=options[key]
   if(!proposal)throw Error('No approved maneuver')
   trace.push([kind,key,decision.engine.request.context.scope.revision,decision.engine.alternatives.length])
@@ -167,9 +233,12 @@ export function decide(body,tasks=[]){
   if(o.action||o.formation)orders.push(o)
  }
  const prediction=counters.length?{key:forecast.key,signal:forecast.signal,orders:counters.join(', ')}:null
- const reply=post&&!prediction?(applied?(side?'I remember their ':'I remember our ')+lesson.label+'. '+(side&&lesson.tag==='secure'?'Focus on infantry. ':''):'')+(reports.join(' · ')||(broken?'Reform around the ':defending?'Defend the ':'Take the ')+post.name):applied?learned.signal:prediction?'Counter · '+prediction.orders:[...new Set([...reports,...reactions])].join(' · ')||
+ const reply=post&&!prediction?(applied?(side?'I remember their ':'I remember our ')+lesson.label+'. '+(side&&lesson.tag==='secure'?'Focus on infantry. ':''):'')+(reports.join(' · ')||(broken?'Reform around the ':post.race?'Control the ':defending?'Defend the ':'Take the ')+post.name):applied?learned.signal:prediction?'Counter · '+prediction.orders:[...new Set([...reports,...reactions])].join(' · ')||
   (waiting&&!active.length?'Watching for your signal':broken?'Regroup under pressure':
   side?(ford?exposed?'Exploit the unguarded wagons':blocked?'Keep the road blocked':'Cut off the convoy':'Press the weakest flank'):
   close?'Counter their riders':sweeping?'Watch their cavalry sweep':ford?(blocked?'Clear the road':'Bring the wagons home'):'Cover the bowmen')
- return {side,reply,orders,pressure,trace,prediction,observation,arkCount,remembered:count,learned:applied?lesson.tag:null}
+ const fieldCall=field&&!prediction&&!broken&&!reports.length&&calls.length?
+  (calls.find(c=>/reserves|reinforce|rough ground|reinforcements|Fresh troops/.test(c.text))||
+   calls.find(c=>c.text.includes(field.weather))||calls[0]).text:''
+ return {side,reply,fieldCall,orders,pressure,trace,prediction,observation,arkCount,remembered:count,learned:applied?lesson.tag:null}
 }
