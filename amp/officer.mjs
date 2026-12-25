@@ -29,6 +29,11 @@ function rank([text,...labels]){
 }
 self.onmessage=async({data:{id,body}})=>{
  try{
+  if(body.character){
+   const {decide}=await import('./people.mjs?phase=7')
+   self.postMessage({id,value:decide(body)})
+   return
+  }
   if(body.world){
    const {council}=await import('./council.mjs?phase=5')
    self.postMessage({id,value:await council(body,rank)})

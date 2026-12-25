@@ -88,6 +88,18 @@ The player’s map cell, four neighboring biomes, location type, world seed and 
 * Nearby garrisons can lend troops when the company has room. Surviving auxiliaries return to their garrison. Large forces can arrive in two groups. Pact relief that survives the strategic interception enters from the map edge after a delay based on travel and weather. Each side has a 120-soldier roster limit.
 * AMP commanders account for the weather, objective, ground and reinforcement schedule. Player instructions still take priority. Replays preserve the arrival timeline and require a matching battlefield.
 
+## Phase 7 · Characters and interactions
+
+Choose Visit Greybank, then March to Greybank. Travel consumes normal world time and wages. Resolve hostile contacts en route. Enter Greybank while the Crown holds it. During visits, the world clock pauses and the captains attend a gathering under safe conduct. This scene does not move their strategic parties.
+
+Walk with WASD or click the ground. Drag to turn, use Shift to run and press E to speak. Click a character or choose someone in People to approach them. Explore the streets around the hall, forge, chapel, market, barracks and tavern.
+
+Elian and Veska bring their existing trust and pledge records. Edric disinherited Isolde. Mara finances the valley's trade. Oswin raised Rowan at the abbey. Sera is Rowan's sister and a source for Veska. Bram supplies weapons to Garrick. Every character has a personal aim, relationships, trust, respect, affection and individual memories.
+
+Each turn uses AMP to weigh the speaker's attitude and intent. Try “My name is Rose”, “Give 5 gold”, “Do me a favor”, “Introduce me to Rowan” with Oswin, or “Buy 1 bread” with Mara. Only validated interactions change accounts, inventories or relationships. Generated speech by itself cannot create a promise or transfer goods.
+
+Enable local LLM in a conversation for open dialogue. This opt-in downloads the quantized [SmolLM2 360M Instruct model](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) from Hugging Face and the Transformers.js runtime from jsDelivr. The model file is about 365 MB. Browser cache availability varies. Each turn uses the speaker's profile, current state and up to two recent exchanges. Dialogue can invent details. The simulation's confirmed action receipts are authoritative. Browser storage keeps up to ten exchanges per person in this world. No server receives the conversation text.
+
 ## Roadmap
 
 1. Living world — persistent geography, independent travel, trade and territorial encounters.
@@ -96,6 +108,7 @@ The player’s map cell, four neighboring biomes, location type, world seed and 
 4. Economy — separate goods, prices, wages, workshops and supply contracts.
 5. Social simulation — trust, secrets, rumors, diplomacy and enforceable promises.
 6. Dynamic warfare — derive terrain, objectives, reinforcements and sight lines from the encounter.
-7. Houses and kingdoms — land rights, family, inheritance, councils and rebellion.
+7. Characters and interactions — Greybank encounters, personal ties and local dialogue.
+8. Houses and kingdoms — land rights, family, inheritance, councils and rebellion.
 
 The original battle specifications remain a reference for combat, onboarding and optional exercises. This direction supersedes any required campaign sequence.
