@@ -11,6 +11,10 @@ Lead the Vanguard across Alder Ford. Get two of three wagons to the south gate b
 - Press Tab to ride. Use WASD to steer and Q to switch weapons. Hold the left mouse button and release to strike. Hold the right button to guard.
 - After the battle, select **Watch replay** to review the crossing. The latest completed battle stays in your browser.
 
-The browser edition runs entirely on your device. It uses direct orders and scripted opponents. Freeform AMP captains require the separate local runtime.
+## AMP captains
+
+Both captains run on your device. Choose a division or **All troops**, then type an English mission after training. Try “Divert their attention so we can slip through”, “Keep our bowmen safe” or “If their cavalry approaches, stop their riders”. Elian acts without confirmation. Select either captain's report for their orders. Drag a division to take manual control.
+
+The browser edition uses Evermoot AMP (ARK, MYNDSET, POE and Interpreter) with a MiniLM sentence encoder for paraphrases. The first request that needs the model downloads about 35 MB from this site. English missions are mapped to supported tactics. Ambiguous orders may need rephrasing. No player text goes to a remote model. Browsers need WebGL 2, WebAssembly and module workers. [Runtime and model notices](amp/NOTICE.txt).
 
 The standalone game includes Three.js and its MIT license notice.

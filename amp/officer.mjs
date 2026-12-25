@@ -1,0 +1,52 @@
+import {decide} from './strategy.mjs'
+import {interpretMission} from './missions.mjs'
+let model=null,seq=0
+const cache=new Map(),pending=new Map()
+function offline(){
+ for(const resolve of pending.values())resolve([])
+ pending.clear()
+ model?.terminate()
+ model=null
+ self.postMessage({status:'unavailable'})
+}
+function rank([text,...labels]){
+ if(!model){
+  self.postMessage({status:'loading'})
+  model=new Worker(new URL('./semantic.mjs',import.meta.url),{type:'module'})
+  model.onerror=offline
+  model.onmessage=({data})=>{
+   if(data.status==='unavailable'||data.error){offline();return}
+   if(data.status)self.postMessage({status:data.status})
+   pending.get(data.id)?.(data.scores||[])
+  }
+ }
+ return new Promise(resolve=>{
+  const id=++seq
+  const timer=setTimeout(()=>{pending.delete(id);resolve([])},30000)
+  pending.set(id,result=>{clearTimeout(timer);pending.delete(id);resolve(result)})
+  model.postMessage({id,text,labels})
+ })
+}
+self.onmessage=async({data:{id,body}})=>{
+ try{
+  let tasks=[]
+  if(!body.side&&!body.autonomous){
+   const text=body.mission
+   if(!cache.has(text)){
+    const parsed=await interpretMission(text,rank)
+    if(!parsed.length||parsed.some(t=>t.unit&&!body.scope.includes(t.unit))){
+     self.postMessage({id,value:{side:0,orders:[],clarify:true,reply:'Which troops and objective? Try “Buy time for the convoy” or “Protect our bowmen”.'}})
+     return
+    }
+    if(cache.size>=24)cache.delete(cache.keys().next().value)
+    cache.set(text,parsed)
+   }
+   tasks=cache.get(text)
+  }
+  const value=decide(body,tasks)
+  self.postMessage({id,value})
+ }catch(e){
+  self.postMessage({id,error:String(e.message).slice(0,150)})
+ }
+}
+self.postMessage({status:'active'})
