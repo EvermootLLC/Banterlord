@@ -13,6 +13,8 @@ Lead the Vanguard across Alder Ford. Get two of three wagons to the south gate b
 
 ## AMP captains
 
+Select **Ask Elian** after training or type a question in the order bar. Ask “What’s happening?”, “What changed?”, “How are our archers?” or “What do you recommend?” Reports use the current battle and confirmed sightings. Questions leave orders alone. Try “Why?”, “Another option?”, “Do it”, then “Send them to wagon 2”. A recommendation lasts 30 battle seconds. Executing it gives you direct control of that division. Use **Give back to Elian** to resume automatic command. **History** shows up to 40 exchanges in this battle.
+
 Both captains run on your device. Choose a division or **All troops**, then type an English mission after training. Try “Divert their attention so we can slip through”, “Keep our bowmen safe” or “If their cavalry approaches, stop their riders”. Elian acts without confirmation. Select either captain's report for their orders. Drag a division to take manual control.
 
 The browser edition uses Evermoot AMP (ARK, MYNDSET, POE and Interpreter) with a MiniLM sentence encoder for paraphrases. The first request that needs the model downloads about 35 MB from this site. English missions are mapped to supported tactics. Ambiguous orders may need rephrasing. No player text goes to a remote model. Browsers need WebGL 2, WebAssembly and module workers. [Runtime and model notices](amp/NOTICE.txt).
