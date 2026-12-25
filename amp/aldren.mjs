@@ -17,5 +17,8 @@ export function coach(drill){
  const result=AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++serial)
  const intent=result.engine.recommended_action_id
  if(!Object.hasOwn(weights,intent))throw Error('Unknown training response')
- return {intent}
+ const report=Object.entries(units).map(([name,g])=>g.n+' '+name+' in '+g.formation+' at '+g.x.toFixed(0)+','+g.z.toFixed(0)).join(', ')
+ const advice=['open','jest','salute','identity'].includes(intent)?'':choices.find(c=>c.id===intent).line
+ const context='Training yard (north is negative Z): '+report+'. '+(drill.last||'')
+ return {intent,context,advice}
 }

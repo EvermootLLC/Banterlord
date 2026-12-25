@@ -1,7 +1,8 @@
 // Only public model assets are requested. Conversation text stays in this worker.
-let model
+let model,Streamer
 async function load(){
- const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js')
+ const {pipeline,env,TextStreamer}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js')
+ Streamer=TextStreamer
  env.allowLocalModels=false
  env.backends.onnx.wasm.numThreads=1
  env.useBrowserCache=true
@@ -16,9 +17,23 @@ self.onmessage=async({data})=>{
   if(!data.text){self.postMessage({ready:true});return}
   self.postMessage({status:'Composing reply…'})
   const chat=[{role:'system',content:'You are a character in medieval Greybank. '+data.context+' Stay in character. Reply directly in one or two short sentences. Do not invent transactions.'}]
-  for(const turn of data.chat.slice(-2))chat.push({role:'user',content:turn.text},{role:'assistant',content:turn.reply})
-  chat.push({role:'user',content:data.text})
-  const out=await generate(chat,{max_new_tokens:58,do_sample:false,repetition_penalty:1.14,return_full_text:false})
+  if(data.aldren)chat[0].content="You are General Aldren, a witty medieval drillmaster. Speak to your commander in first person. Answer directly in two short sentences with a ridiculous battlefield joke. You once knighted a turnip. Remember names and promises. "+data.context
+  const tactics=data.aldren&&data.advice
+  if(tactics)chat[0].content='You are General Aldren, a medieval instructor. Explain the field report to your commander. Give a concrete military maneuver and its reason in two short sentences. Be witty. '+data.context
+  const recent=tactics?data.chat.filter(t=>t.advice).slice(-1):data.chat.slice(data.aldren?-4:-2)
+  if(data.aldren&&!tactics&&data.chat.length>4){
+   const words=new Set(data.text.toLowerCase().match(/[a-z]{4,}/g))
+   const score=t=>t.text.toLowerCase().split(/[^a-z]+/).filter(w=>words.has(w)).length
+   const match=data.chat.slice(0,-4).sort((a,b)=>score(b)-score(a))[0]
+   if(score(match))recent.unshift(match)
+  }
+  for(const turn of recent)chat.push({role:'user',content:turn.text},{role:'assistant',content:turn.reply})
+  const task=data.aldren&&data.advice?' Answer using this field report: '+data.advice:''
+  chat.push({role:'user',content:data.text+task})
+  const options=data.aldren?{max_new_tokens:60,do_sample:true,temperature:tactics?0.34:0.67,top_p:0.9,
+   streamer:new Streamer(generate.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:chunk=>self.postMessage({chunk})})
+  }:{max_new_tokens:58,do_sample:false}
+  const out=await generate(chat,{...options,repetition_penalty:1.14,return_full_text:false})
   const answer=out[0].generated_text
   const reply=(typeof answer==='string'?answer:answer.at(-1).content).trim()
   if(!reply)throw Error('Empty reply')

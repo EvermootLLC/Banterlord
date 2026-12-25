@@ -30,7 +30,7 @@ function rank([text,...labels]){
 self.onmessage=async({data:{id,body}})=>{
  try{
   if(body.drill){
-   const {coach}=await import('./aldren.mjs?v=1')
+   const {coach}=await import('./aldren.mjs?v=2')
    self.postMessage({id,value:coach(body.drill)})
    return
   }
