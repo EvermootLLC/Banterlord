@@ -1,7 +1,7 @@
 import {AMPBridge} from './runtime.mjs'
 import {observe,s} from './host.mjs'
 
-import {members,roles,signals,mind,evaluate,authority,loyalty,bond,voice,standing} from './company.mjs?v=2'
+import {members,roles,signals,mind,evaluate,authority,loyalty,bond,voice,standing,vowText} from './company.mjs?v=3'
 let sequence=0
 function identity(actor,person,index){
  if(!roles[index])return
@@ -55,7 +55,7 @@ export function decide({character:{w,index,text}}){
  if(!Object.hasOwn(weights,intent))throw Error('Unknown response')
  return {intent,index}
 }
-import {interpret,judgment,tactics} from './fieldmates.mjs'
+import {interpret,judgment,tactics} from './fieldmates.mjs?v=2'
 export async function combatPlan({person,index,text,hp,danger,time},rank){
  const order=await interpret(text,rank)
  if(!Object.hasOwn(tactics,order))return {order}
@@ -63,7 +63,7 @@ export async function combatPlan({person,index,text,hp,danger,time},rank){
  Object.assign(actor,{id:index+1,name:person.name,role:person.role,trait:person.trait,learnedGoal:person.goal})
  identity(actor,person,index)
  const m=actor.companion
- const choice=judgment(order,m,authority(person),hp,danger)
+ const choice=judgment(order,m,authority(person),hp,danger,person)
  const weights={follow:3,objective:4,[order]:6,[choice]:10}
  const sense={margin:0,utility:0,health:hp,danger,loyalty:loyalty(person),trust:person.trust,...m}
  const action=AMPBridge.plan(actor,{sense,deltas:weights},weights,weights,++sequence).engine.recommended_action_id
@@ -87,7 +87,7 @@ export async function settlement({text,person,index,names,day,heard},rank){
 import {witness} from './witness.mjs?v=2'
 import {exchange} from './exchange.mjs'
 export function campVoices({speakers,day,dispute,advocate,defends,settled,kind,topic,automatic,places,previous,offset=0}){
- return speakers.map(({person:a,index,voiceStyle,other,decision},n)=>{
+ return speakers.map(({person:a,index,voiceStyle,other,decision,offer},n)=>{
   const position=n+offset
   const actor=observe(0,day,'campfire-'+index)
   Object.assign(actor,{id:index+1,name:a.name,role:a.role,trait:a.trait,learnedGoal:a.goal})
@@ -113,6 +113,19 @@ export function campVoices({speakers,day,dispute,advocate,defends,settled,kind,t
   const prefix=intent==='defend'?'I stand with '+(protect||other?.name||'you')+' because ':
    intent==='challenge'?(position?other.name+', I disagree. ':kind==='honors'&&m.assertiveness>60?'Commander, I fought just as hard. ':'What troubles me is '):
    intent==='reconcile'?(position===0?'Commander, I ':position===1?'Then let us ':'My friends, '):''
+  if(!automatic&&!settled&&!dispute){
+   const recallVow=/promise|pledge|your word|vow|commitment|follow through/i.test(topic)
+   if(recallVow){
+    const v=a.vow
+    const task={forage:'gather provisions',rally:'lift morale',trade:'earn us coin',scout:'scout the road'}
+    const facts=v?['I gave my word to '+task[v.job]+'.','I promised to '+task[v.job]+'.']:['I have no promise on record.']
+    const state=v&&{active:v.done?'One more shift and I’m done.':'I have until day '+v.due+'.',kept:'I kept my word on day '+v.ended+'.',released:'I was released from that duty.',missed:'I fell short by the deadline.'}[v.state]
+    return {index,intent,context,ground:{source:v?vowText(v):'Camp promises',parts:v?[facts,[state]]:[facts]}}
+   }
+   if(offer&&/plan|suggest|propos|what can you do|forag|suppl|gold|scout|rally|patrol|watch|trade|morale|ration/i.test(topic)&&!/remember|did |last |earlier|yesterday|battle|siege/i.test(topic)){
+    return {index,intent,context,ground:{source:'Proposed duty · '+offer.rate+' per shift',parts:[[offer.offer],['Shall I start tomorrow?','Give me the word.','What do you say?']]}}
+   }
+  }
   const ground=witness(a,m,other,{kind,topic,automatic,settled,dispute,protect,places,decision,position},intent)
   const view=exchange(a,m,other,ground,{kind,topic,automatic,settled,protect,previous,day,decision,intent})
   return {index,intent,ground,view,context,prefix,temperature:.42+m.fantasy*.002}

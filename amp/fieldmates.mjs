@@ -32,7 +32,19 @@ export async function interpret(text,rank){
  const best=Math.max(...scores),i=scores.indexOf(best)
  return best>.34&&scores.every((v,j)=>j===i||best-v>.035)?Object.keys(tactics)[i]:'clarify'
 }
-export function judgment(order,m,trust,hp,danger){
+export function fieldView(person,m){
+ const v=person?.fireViews
+ if(!v)return
+ if(v.command?.value<40)return ['line','I trust the shield wall more than this command.']
+ if(v.risk?.value>=55)return ['screen','I’d rather keep our archers safe.']
+ if(v.risk?.value<=40)return ['objective','I want the initiative.']
+ if(v.credit?.value>=50&&m?.deliberation>70)return ['screen','The bowmen deserve their share too. I’ll cover them.']
+ if(v.credit?.value>=50&&m?.assertiveness>80)return ['objective','I’ll claim the objective for the whole company.']
+ if(v.credit)return v.credit.value>=50?['line','We share the credit. I’ll stand with the ranks.']:['objective','I’ll earn my name at the objective.']
+ if(v.command?.value>=65)return ['follow','You have my loyalty.']
+}
+export function judgment(order,m,trust,hp,danger,person){
+ if(order==='auto'&&fieldView(person,m))return hp<35?'retreat':fieldView(person,m)[0]
  const bold=m.assertiveness-m.deliberation
  const independent=m.dutifulness+trust*.25<50
  const risky=['charge','left','right'].includes(order)
