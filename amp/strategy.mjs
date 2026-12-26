@@ -90,7 +90,7 @@ export function decide(body,tasks=[]){
   (side||!exposed&&!close)?prepare(side,lesson,seconds):null
  const counters=[]
  let applied=false,arkCount=0
- const orders=[],trace=[],waiting=tasks.some(t=>t.condition)
+ const council=[],orders=[],trace=[],waiting=tasks.some(t=>t.condition)
  const active=tasks.filter(t=>!t.condition||({riders:close||sweeping,blocked,pressure:broken})[t.condition])
  const reports=[]
  const reactions=[]
@@ -192,6 +192,19 @@ export function decide(body,tasks=[]){
    else offer('recall',10,...memoryMove)
    for(const k in weights)if(k!=='recall')weights[k]=Math.min(7,weights[k])
   }
+  // The model proposes a posture. AMP still arbitrates each formation.
+  if(body.posture&&!danger&&!waiting&&!task&&!broken&&!weights.pressure&&!archer){
+   let move
+   if(body.posture==='guard'&&horse&&gap>14)move=['hold','row']
+   if(body.posture==='guard'&&infantry)move=[post?'secure':side?'intercept':'escort','wall']
+   if(body.posture==='press'&&gap>=50&&post)move=['secure',shield]
+   if(body.posture==='press'&&gap<50)move=['charge',shield,kinds[foes.findIndex(v=>v[0]&&dist(u,v)===gap)]]
+   if(body.posture==='turn'&&horse&&gap>14&&!close)move=[side?'flank left':'flank right','wedge',bows[0]?'archers':'infantry']
+   if(move){
+    offer('patrol',10,...move)
+    for(const k in weights)if(k!=='patrol')weights[k]=Math.min(7,weights[k])
+   }
+  }
   // An understood player directive outranks ordinary personality preferences.
   if(weights.dispatch)for(const k in weights)if(k!=='dispatch')weights[k]=Math.min(4,weights[k])
   const facts={margin:0,utility:0,division:i,alive:u[0],range:Math.round(gap),losses:hits,
@@ -212,6 +225,7 @@ export function decide(body,tasks=[]){
   trace.push([kind,key,decision.engine.request.context.scope.revision,decision.engine.alternatives.length])
   let {action,formation,target,distance}=proposal
   if(post&&['escort','screen','intercept'].includes(action))action='secure'
+  if(body.posture)council.push(kind+' '+action+' ('+(key==='patrol'&&weights.patrol===10?'plan':key)+')')
   if(key==='pressure'){
    const move=({charge:'charge their '+target,intercept:'hit the convoy',ford:'block the crossing',shallows:'cut them off in the shallows',hold:'brace for the wall',fire:'focus on their '+target})[action]
    counters.push(kind+' '+move)
@@ -240,5 +254,5 @@ export function decide(body,tasks=[]){
  const fieldCall=field&&!prediction&&!broken&&!reports.length&&calls.length?
   (calls.find(c=>/reserves|reinforce|rough ground|reinforcements|Fresh troops/.test(c.text))||
    calls.find(c=>c.text.includes(field.weather))||calls[0]).text:''
- return {side,reply,fieldCall,orders,pressure,trace,prediction,observation,arkCount,remembered:count,learned:applied?lesson.tag:null}
+ return {side,council:body.posture?council:null,reply,fieldCall,orders,pressure,trace,prediction,observation,arkCount,remembered:count,learned:applied?lesson.tag:null}
 }

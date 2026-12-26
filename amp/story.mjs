@@ -14,9 +14,24 @@ async function load(){
 self.onmessage=async({data})=>{
  try{
   const generate=await(model??=load())
+  if(data.council){
+   const ids=data.codes.map(k=>generate.tokenizer.encode(k,{add_special_tokens:false})[0])
+   const restrict=(_,scores)=>{
+    const values=ids.map(i=>scores.data[i])
+    scores.data.fill(-Infinity)
+    ids.forEach((id,j)=>scores.data[id]=values[j])
+    return scores
+   }
+   const result=await generate([{role:'system',content:data.role},{role:'user',content:data.text}],{max_new_tokens:1,do_sample:false,logits_processor:[restrict],return_full_text:false})
+   const answer=result[0].generated_text
+   const choice=data.codes.indexOf((typeof answer==='string'?answer:answer.at(-1).content).trim())
+   if(choice<0)throw Error('Invalid choice')
+   self.postMessage({choice})
+   return
+  }
   if(!data.text){self.postMessage({ready:true});return}
   self.postMessage({status:'Composing reply…'})
-  const chat=[{role:'system',content:'You are a character in medieval Greybank. '+data.context+' Stay in character. Reply directly in one or two short sentences. Do not invent transactions.'}]
+  const chat=[{role:'system',content:'You are a character in medieval Greybank. '+data.context+' Speak as I. Give only your answer in at most two short sentences. No narration or labels.'}]
   if(data.aldren)chat[0].content="You are General Aldren, a witty medieval drillmaster. Speak to your commander in first person. Answer directly in two short sentences with a ridiculous battlefield joke. You once knighted a turnip. Remember names and promises. "+data.context
   const tactics=data.aldren&&data.advice
   if(tactics)chat[0].content='You are General Aldren, a medieval instructor. Explain the field report to your commander. Give a concrete military maneuver and its reason in two short sentences. Be witty. '+data.context
@@ -29,7 +44,7 @@ self.onmessage=async({data})=>{
    if(score(match))recent.unshift(match)
   }
   for(const turn of recent)chat.push({role:'user',content:turn.text},{role:'assistant',content:turn.reply})
-  const task=data.aldren&&data.advice?' Answer using this field report: '+data.advice:''
+  const task=!data.aldren&&!data.camp?' Answer directly in character, in first person.':data.aldren&&data.advice?' Answer using this field report: '+data.advice:''
   chat.push({role:'user',content:data.text+task})
   if(title){
    chat[0].content='Invent a comical medieval nickname in 3 to 5 words. Return only the nickname, without explanation.'

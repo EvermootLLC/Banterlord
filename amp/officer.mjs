@@ -1,4 +1,4 @@
-import {decide} from './strategy.mjs?phase=6'
+import {decide} from './strategy.mjs?phase=7'
 import {interpretMission} from './missions.mjs'
 let model=null,seq=0
 const cache=new Map(),pending=new Map()
@@ -30,23 +30,23 @@ function rank([text,...labels]){
 self.onmessage=async({data:{id,body}})=>{
  try{
   if(body.mediate){
-   const {settlement,campVoices}=await import('./people.mjs?phase=16')
+   const {settlement,campVoices}=await import('./people.mjs?phase=17')
    if(body.mediate.speakers){self.postMessage({id,value:campVoices(body.mediate)});return}
    self.postMessage({id,value:await settlement(body.mediate,rank)})
    return
   }
   if(body.fieldmate){
-   const {combatPlan}=await import('./people.mjs?phase=16')
+   const {combatPlan}=await import('./people.mjs?phase=17')
    self.postMessage({id,value:await combatPlan(body.fieldmate,rank)})
    return
   }
   if(body.drill){
-   const {coach}=await import('./aldren.mjs?v=2')
+   const {coach}=await import('./aldren.mjs?v=3')
    self.postMessage({id,value:coach(body.drill)})
    return
   }
   if(body.character){
-   const {decide}=await import('./people.mjs?phase=10')
+   const {decide}=await import('./people.mjs?phase=17')
    self.postMessage({id,value:decide(body)})
    return
   }
@@ -54,7 +54,7 @@ self.onmessage=async({data:{id,body}})=>{
    const {council}=await import('./council.mjs?phase=5')
    const value=await council(body,rank)
    if(!body.text&&!body.negotiate&&body.attack==null&&body.w.people?.some(a=>a?.hired)){
-    const {companyPlan}=await import('./people.mjs?phase=10')
+    const {companyPlan}=await import('./people.mjs?phase=17')
     value.company=companyPlan(body.w)
    }
    self.postMessage({id,value})

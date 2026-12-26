@@ -58,6 +58,7 @@ export function enlist(w,i){
  }
  if(a.hired)endVow(w,i,'released')
  a.hired=!a.hired;a.duty='auto';a.report=''
+ if(a.chat?.at(-1)?.topic==='offer')delete a.chat.at(-1).job
  a.history.unshift('Day '+w.day+(a.hired?' · Joined your company.':' · Returned to Greybank.'))
  a.history.length=Math.min(10,a.history.length)
  return true
@@ -80,6 +81,11 @@ export function serve(w,plans={}){
   if(job==='rally'){const gain=Math.min(100-p.morale,n+1);p.morale+=gain;result='+'+gain+' morale'}
   if(job==='forage'){const gain=Math.min(20-p.supplies,n);p.supplies+=gain;result='+'+gain+' supplies'}
   a.report='Day '+w.day+' · '+jobs[job]+' · '+result+' · '+(job===best?reason:'Independent decision')
+  if(!pending&&reason==='No work on that duty'){
+   const pause={scout:'We’re camped. I’ll scout when we march.',forage:'Our packs are full.',rally:'The company is already in good spirits.'}
+   const words={rally:'I got the company singing instead.',trade:'I found a little paid work instead.',forage:'I took a turn gathering supplies instead.',scout:'I went ahead to read the road instead.'}
+   a.report='Day '+w.day+' · '+(pause[a.duty]||'That can wait.')+' '+words[job]+' · '+result
+  }
   if(pending){
    if(work){
     v.done++
@@ -148,4 +154,51 @@ export function endVow(w,i,state){
  a.vowHistory=[vowText(v),...(a.vowHistory||[])].slice(0,6)
  w.events.unshift('Day '+w.day+' · '+a.name+' · '+vowText(v))
  w.events.length=Math.min(24,w.events.length)
+}
+
+// MYNDSET 0.3.0 signal order from the bundled AMP identity schema.
+// Each row follows the cast IDs, then Aldren. Saved companion controls
+// override their six matching facets before domain means are calculated.
+export const domains={
+ openness:'fantasy aesthetics feelings actions ideas values',
+ conscientiousness:'competence order dutifulness achievement_striving self_discipline deliberation',
+ extraversion:'warmth gregariousness assertiveness activity excitement_seeking positive_emotions',
+ agreeableness:'trust straightforwardness altruism compliance modesty tender_mindedness',
+ neuroticism:'anxiety angry_hostility depression self_consciousness impulsiveness vulnerability'
+}
+const templates=[
+ ['Protection','Duty','Win homes for my veterans.',[28,35,65,40,55,57, 86,87,96,68,90,86, 72,48,47,72,26,55, 64,91,95,58,79,82, 42,25,38,32,17,22]],
+ ['Initiative','Victory','Rule a free northern march.',[40,43,29,77,89,71, 93,75,61,97,86,82, 19,32,92,91,71,40, 22,39,39,16,18,23, 20,61,18,20,34,15]],
+ ['Legacy','Authority','Keep Greybank in my family.',[38,80,32,22,45,18, 69,88,63,85,69,89, 27,41,83,40,18,31, 15,43,27,22,11,32, 78,72,53,69,26,60]],
+ ['Prosperity','Reliability','Secure the grain routes.',[28,43,48,65,85,64, 91,88,65,87,92,89, 54,82,76,81,47,65, 43,67,22,39,51,42, 45,35,19,28,22,27]],
+ ['Care','Peace','Keep wounded soldiers and refugees safe.',[65,72,96,42,74,83, 78,66,81,53,86,72, 92,79,33,51,12,82, 89,93,97,87,95,99, 52,11,44,24,15,42]],
+ ['Discovery','Family','Find my missing brother.',[74,72,73,94,86,69, 76,32,52,72,49,26, 58,44,70,98,94,77, 53,61,55,35,46,68, 64,42,52,22,83,36]],
+ ['Justice','Legacy','Regain my ancestral lands.',[72,87,55,61,89,75, 87,76,36,94,86,80, 28,58,92,68,47,40, 16,42,44,14,23,48, 52,69,54,71,31,37]],
+ ['Craft','Family','Pass a thriving forge to my children.',[18,83,45,38,62,37, 94,88,95,76,94,67, 49,38,60,85,22,48, 61,97,74,63,76,62, 38,52,21,18,27,24]],
+ ['Family','Freedom','Escape my debt to the Pact.',[49,46,65,61,91,78, 89,71,24,65,89,92, 16,24,41,55,43,26, 11,18,31,48,65,62, 89,29,55,84,19,74]],
+ ['Survival','Independence','Buy a hillside farm and retire.',[15,35,33,48,43,49, 89,49,75,51,76,32, 36,47,88,79,66,34, 26,88,39,25,41,38, 41,76,65,19,71,24]],
+ ['Teaching','Protection','Teach the commander to keep the company alive.',[96,77,79,92,95,70, 92,55,87,73,77,55, 86,91,89,84,78,97, 69,76,91,47,33,83, 25,32,19,12,65,17]]
+]
+export function profile(a,i){
+ const [first,second,goal,row]=templates[i]
+ const values={},groups=[]
+ let j=0
+ for(const [domain,names] of Object.entries(domains)){
+  const path='personality.big_five.'+domain
+  const parts=names.split(' ').map(key=>{
+   const value=values[path+'.facets.'+key]=row[j++]
+   return {key,value}
+  })
+  groups.push({domain,path,parts})
+ }
+ const controls=roles[i]?mind(a,i):Object.fromEntries(facets.map(([k,d])=>[k,values['personality.big_five.'+d+'.facets.'+k]]))
+ Object.assign(values,signals(controls))
+ for(const g of groups){
+  for(const p of g.parts)p.value=values[g.path+'.facets.'+p.key]
+  g.score=values[g.path]=Math.round(g.parts.reduce((n,p)=>n+p.value,0)/g.parts.length)
+ }
+ const priorities=[first,second]
+ values['values.core_values']=priorities
+ values['values.primary_motivations']=[a.goal||goal]
+ return {values,groups,controls,priorities,goal:a.goal||goal}
 }

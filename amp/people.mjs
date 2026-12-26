@@ -1,12 +1,13 @@
 import {AMPBridge} from './runtime.mjs'
 import {observe,s} from './host.mjs'
 
-import {members,roles,signals,mind,evaluate,authority,loyalty,bond,voice,standing,vowText} from './company.mjs?v=3'
+import {members,roles,profile,evaluate,authority,loyalty,bond,voice,standing,vowText} from './company.mjs?v=4'
 let sequence=0
 function identity(actor,person,index){
- if(!roles[index])return
- actor.companion=mind(person,index)
- actor.profile.values=signals(actor.companion)
+ const model=profile(person,index)
+ actor.temperament=model.controls
+ if(roles[index])actor.companion=model.controls
+ actor.profile.values=model.values
  delete actor.identity
 }
 export function companyPlan(w){
@@ -30,8 +31,8 @@ export function decide({character:{w,index,text}}){
  identity(actor,person,index)
  s.world.name='Greybank'
  s.title=person.role
- const m=actor.companion
- const friendly=(m?(m.warmth+m.altruism-100)*.24:0)+(m?authority(person):person.trust)+person.affection*.25+(w.social.reputation-50)*.2
+ const m=actor.temperament
+ const friendly=(m?(m.warmth+m.altruism-100)*.24:0)+(roles[index]?authority(person):person.trust)+person.affection*.25+(w.social.reputation-50)*.2
  const interest=person.respect+person.trust
  const question=String(text).toLowerCase()
  const rumor=/\b(rumou?r|gossip|heard|news|secret|whisper|intel)\w*/.test(question)

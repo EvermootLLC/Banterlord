@@ -1,3 +1,4 @@
+import {profile} from './company.mjs?v=4'
 // Browser host bindings for two isolated ARK worlds. Each officer receives
 // only their own observations, history and mission. No save access or network.
 export const wildObservers=()=>[], childrenOf=()=>[],observerReports=()=>[]
@@ -7,7 +8,7 @@ export function randomStream(seed){
 }
 const roles=['Elian','Veska']
 function world(side){
- const leader={id:side+1,name:roles[side],role:'Captain',trait:side?'Resolute':'Protective',character:true,profile:{values:{}},memory:[]}
+ const leader={id:side+1,name:roles[side],role:'Captain',trait:side?'Resolute':'Protective',character:true,profile:{values:profile({},side).values},memory:[]}
  return {slot:side,t:0,title:side?'Iron Pact':'Vanguard',world:{seed:171,name:'Alder Ford',towns:[]},
   folk:[leader],stock:{},enemies:[],amp:{events:[]}}
 }
@@ -19,17 +20,12 @@ export function observe(side,seconds,signature='[]'){
  s.t=Math.max(s.t,Math.round(seconds*5))
  return s.folk[0]
 }
-export function disposition(a,values){
- if(a.companion)return {...a.profile.values,'values.core_values':[a.companion.altruism>=50?'Care':'Prosperity',a.companion.dutifulness>=50?'Duty':'Independence'],'values.primary_motivations':[a.learnedGoal]}
- const bold=a.id===2
- const out={'values.core_values':bold?['Initiative','Victory']:['Protection','Duty'],
-  'values.primary_motivations':[bold?'Cut off the caravan':'Bring the wagons home',...(a.learnedGoal?[a.learnedGoal]:[])]}
- for(const key in values){
-  if(key.endsWith('.assertiveness'))out[key]=bold?92:47
-  if(key.endsWith('.altruism'))out[key]=bold?39:95
-  if(key.endsWith('.dutifulness'))out[key]=bold?61:96
- }
- return out
+export function disposition(a){
+ const values=a.profile.values
+ const goals=[...values['values.primary_motivations']||[]]
+ if(a.role==='Captain')goals.unshift(a.id===2?'Cut off the caravan':'Bring the wagons home')
+ if(a.learnedGoal&&!goals.includes(a.learnedGoal))goals.push(a.learnedGoal)
+ return {...values,'values.primary_motivations':goals}
 }
 export const isStrategic=()=>true
 export function motive(a,key){
