@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banterlord · Landscapes of the Vale</title>
+<style>
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 50% 30%,#233743,#080f16 87%) fixed;color:#fff2dc;margin:0;padding:18px 12px;font:15px/1.45 system-ui;text-align:center}
+main{max-width:1152px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;color:#eac58a;font:600 16px Georgia;text-transform:uppercase;letter-spacing:.12em;border-bottom:1px solid #b9985c52;padding:0 0 13px}
+a{color:#f6d89a;text-decoration:none;font:500 14px system-ui;text-transform:none;letter-spacing:0}
+a:hover{text-decoration:underline}
+h1{font:normal clamp(26px,4vw,38px)/1.2 Georgia;margin:14px auto 6px}
+small{letter-spacing:.22em;text-transform:uppercase;color:#edc385;font-size:11px}
+nav,.bar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px auto}
+button,select{border:1px solid #917856;background:#10212e;color:#efdfc8;padding:8px 12px;cursor:pointer;font:500 14px system-ui;border-radius:5px;min-height:40px}
+button[aria-pressed=true],button:hover{background:#edc687;color:#18212c}
+select{max-width:calc(100% - 112px)}
+figure{box-shadow:0 15px 35px #03070d66;outline:1px solid #b4935755;margin:0 auto;position:relative;max-width:100%;width:fit-content}
+img{display:block;object-fit:contain;max-height:60vh;width:auto;height:auto;max-width:100%;border-radius:4px}
+#b{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos))}
+figure:after{position:absolute;left:var(--pos);width:2px;top:0;bottom:0;content:"";background:#fff0c4;box-shadow:0 0 5px black;pointer-events:none}
+input{touch-action:pan-y;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:.001}
+figure:focus-within{outline:2px solid #f8dfad}
+figure span{position:absolute;top:9px;background:#0c141bdd;font-size:12px;padding:4px 10px;border-radius:5px;pointer-events:none}
+.old{left:9px}.new{right:9px}
+p{color:#d2dce5;margin:10px auto;max-width:48em}
+footer{font-size:13px;color:#a6bac6;margin-top:14px}
+@media(max-height:520px) and (orientation:landscape){header,h1,small,p,footer{display:none}body{padding:3px}nav,.bar{margin:4px auto}img{max-height:calc(100vh - 108px)}}
+</style>
+<main>
+<header>Banterlord <a href="./#road">Play the game ↗</a></header>
+<h1>Landscapes of the Vale</h1><small id="count"></small>
+<nav><button aria-label="Previous view">◀</button><select aria-label="Scene"></select><button aria-label="Next view">▶</button></nav>
+<figure style="--pos:50%"><img id="a" alt="Before"><img id="b" alt="After"><span class="old">Before</span><span class="new">After</span><input aria-label="Reveal previous image" type="range" min="0" max="100" value="50"></figure>
+<div class="bar"><button data-value="100">Before</button><button data-value="50">Split</button><button data-value="0">After</button></div>
+<p aria-live="polite"></p>
+<footer>Drag or use the arrow keys to compare matching camera views.<br>Scenery views use the game’s 3D models with the camera held still.<br><a href="./models.html">Characters &amp; armory</a> · <a href="./lighting.html">Lighting</a></footer>
+</main>
+<script>
+const views=[["arena","The tournament grounds","Snow peaks frame the grandstands. Four houses fly their colors above the crowd."],["gate","The royal gallery","The arched north gate leads to the royal box between two watchtowers."],["practice","Practice melee","The worn sunburst marks the center of the ring. The combat radius is unchanged."],["wild","The open road","Cart tracks lead through the clearing into a forest of fir and autumn oak."],["wood","Woodland verge","Wildflowers, bracken and broken stone line the edge of the clearing."],["traveller","The river overlook","The same traveller stands above the water in the character creator."],["hills","Alder Ford","The road crosses the shallows and bends toward Highwatch."],["ford","The crossing","Reeds and rock shelves mark deep water. Pale shallows show where to cross."],["gatehouse","The south gate","The Crown’s blue standards mark the convoy destination."],["keep","Highwatch","A winding approach climbs to the keep and its portcullis."],["field","The meadow","Grassland, heather and wooded foothills surround the field of battle."],["camp","Training ground","Trees frame the archery range and the command tents."],["square","Greybank square","A compass rose, a stone well and half-timbered houses frame the plaza."],["market","Market row","Striped awnings mark the produce stalls under a string of pennants."],["hall","The lord’s hall","Painted shutters, timberwork and heraldry frame the entrance."],["fire","Around the fire","The company rests among lanterns, brush and glowing embers."],["council","War council","The campaign table stands on a patterned rug in a timber hall."]],$=q=>document.querySelector(q),sel=$('select'),slide=$('input')
+views.forEach(([id,name],i)=>sel.add(new Option(name,i)))
+function show(i){
+ i=(i+views.length)%views.length
+ sel.value=i
+ const [id,name,description]=views[i]
+ $('#count').textContent='View '+(i+1)+' of '+views.length
+ $('p').textContent=description
+ for(const [img,stage] of [[$('#a'),'Before'],[$('#b'),'After']]){
+  img.src='scenery/'+id+'-'+stage+'.jpg'
+  img.alt=name+' · '+stage
+ }
+ history.replaceState(null,'','#'+id)
+}
+function reveal(n){
+ slide.value=n
+ $('figure').style.setProperty('--pos',n+'%')
+ $('.old').hidden=n<20
+ $('.new').hidden=n>80
+ for(const b of document.querySelectorAll('.bar button'))b.setAttribute('aria-pressed',Number(b.dataset.value)===n)
+}
+slide.oninput=()=>reveal(Number(slide.value))
+for(const b of document.querySelectorAll('.bar button'))b.onclick=()=>reveal(Number(b.dataset.value))
+sel.onchange=()=>show(sel.selectedIndex)
+$('nav button:first-child').onclick=()=>show(sel.selectedIndex-1)
+$('nav button:last-child').onclick=()=>show(sel.selectedIndex+1)
+show(Math.max(0,views.findIndex(v=>v[0]===location.hash.slice(1))))
+reveal(50)
+</script></html>
